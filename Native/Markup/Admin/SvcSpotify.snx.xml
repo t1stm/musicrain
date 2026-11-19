@@ -1,0 +1,38 @@
+<sundex version="2.0" component="svc-spotify">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcSpotify.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <label class="eyebrow table-head" value="Search cache"/>
+      <cache-browser ref="browser" target="{serviceName}" table="results">
+        <table class="boxed table" columns="6">
+          <td class="th"><label class="eyebrow" value="Track"/></td>
+          <td class="th"><label class="eyebrow" value="Artist"/></td>
+          <td class="th"><label class="eyebrow" value="Album"/></td>
+          <td class="th"><label class="eyebrow" value="Length"/></td>
+          <td class="th"><label class="eyebrow" value="ID"/></td>
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <each items="{browser.Rows.Value}" as="result">
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{result.Text("name") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{result.Text("artist") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{result.Text("album") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{Lib.Clock(result.Text("duration"))}'/></td>
+            <td class="cell"><label class="cell-mono" value='{result.Text("id") ?? ""}'/></td>
+            <td class="cell cell-actions">
+              <admin-action target="{serviceName}" action="forget" label="Forget" danger="true" parameters='{new[] { AdminModel.Pair("id", result.Text("id")) }}'
+                            confirm='{$"Forget \"{result.Text("name")}\" from the search cache?\n\nThe next search that lists it adds it back."}'/>
+            </td>
+          </each>
+        </table>
+      </cache-browser>
+    </flex>
+  </layout>
+</sundex>

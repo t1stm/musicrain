@@ -1,0 +1,23 @@
+<sundex version="2.0" component="dock-button">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="tab" type="string"/>
+    <prop name="size" type="float" default="28"/>
+    <prop name="glyph" type="float" default="16"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/DockButton.snx.csx" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <button class="icon-button dock" class.on="{on.Value}" width="{size}" height="{size}" on.click="{() => player.Toggle(tab)}">
+      <label class="icon-glyph" class.on="{on.Value}" font-size="{glyph}"
+             value='{tab == "chat" ? Hero.ChatBubbleOvalLeft : Hero.QueueList}'/>
+      <if condition='{tab == "queue" || count.Value > 0}'>
+        <flex class="dock-badge">
+          <label class="dock-count" value="{count.Value.ToString()}"/>
+        </flex>
+      </if>
+    </button>
+  </layout>
+</sundex>

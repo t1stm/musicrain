@@ -1,0 +1,184 @@
+<sundex version="2.0" component="studio-body">
+  <style language="sundex" src="Markup/Studio/Studio.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Studio/StudioBody.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <region>
+      <flex class="page studio">
+        <flex class="studio-column">
+          <flex class="studio-head">
+            <flex class="studio-title">
+              <label class="eyebrow" value="Lyrics studio"/>
+              <label class="page-title" value='{Current.Name.Value != "" ? $"{Current.Artist.Value} — {Current.Name.Value}" : "Play a library song"}'/>
+            </flex>
+            <if condition='{studio.Track.Value != ""}'>
+              <flex class="playhead">
+                <label class="eyebrow" value="Playhead"/>
+                <label class="playhead-time" value="{StudioModel.Stamp(AudioState.CurrentSeconds.Value)}"/>
+              </flex>
+            </if>
+          </flex>
+          <flex class="status">
+            <if condition='{studio.Busy.Value != ""}'>
+              <if condition="{studio.Steps.Value.Count > 0}">
+                <flex class="steps">
+                  <each items="{studio.Steps.Value}" as="step">
+                    <flex class="step-row">
+                      <label class="small-fog" value="{step.Label}"/>
+                      <label class="mono-small" value="{StudioModel.Elapsed(step.Took)}"/>
+                    </flex>
+                  </each>
+                </flex>
+              </if>
+              <flex class="busy">
+                <flex class="busy-rain">
+                  <rain/>
+                </flex>
+                <label class="busy-text" value="{studio.Busy.Value}"/>
+                <label class="mono-small" value="{StudioModel.Elapsed(studio.Waited.Value)}"/>
+              </flex>
+            </if>
+            <else-if condition='{studio.Server.Value == "down"}'>
+              <label class="note note-failed" value="The lyrics service is not running."/>
+            </else-if>
+            <else-if condition='{studio.Note.Value != ""}'>
+              <label class="note" value="{studio.Note.Value}"/>
+            </else-if>
+            <else-if condition='{studio.Track.Value == "" &amp;&amp; Current.Id.Value != ""}'>
+              <label class="note" value="Only library tracks (audio://) have a file to align."/>
+            </else-if>
+            <else>
+              <label class="note" value="Open the full player to see the draft in the real lyrics pane while you edit."/>
+            </else>
+          </flex>
+          <flex class="search-row">
+            <text-input class="field studio-field grows" placeholder="Find a library song" bind.value="{studio.Query}" on.commit="{studio.Search}"/>
+            <button class="studio-button" on.click="{studio.Search}">
+              <label class="studio-button-text" value="Search"/>
+            </button>
+          </flex>
+          <if condition="{studio.Results.Value.Count > 0}">
+            <flex class="results">
+              <each items="{studio.Results.Value}" as="result" key="{result.Id}">
+                <button class="result" on.click="{() => studio.Pick(result)}">
+                  <label class="note" value='{result.Artist ?? ""}'/>
+                  <label class="note chalk" value=" — {result.Name}"/>
+                </button>
+              </each>
+            </flex>
+          </if>
+          <if condition='{studio.Track.Value != ""}'>
+            <flex class="ears">
+              <label class="eyebrow" value="Listen to"/>
+              <flex class="ear-strip">
+                <each items="{StudioModel.Ears}" as="option">
+                  <button class="ear" class.picked='{studio.Hearing.Value == option.Kind &amp;&amp; option.Kind == "song"}'
+                          class.stem='{studio.Hearing.Value == option.Kind &amp;&amp; option.Kind != "song"}' disabled="{studio.EarDisabled(option)}"
+                          on.click="{() => studio.Hear(option.Kind)}">
+                    <if condition="{studio.Loading.Value == option.Kind}">
+                      <rain/>
+                    </if>
+                    <label class="ear-text" class.picked='{studio.Hearing.Value == option.Kind &amp;&amp; option.Kind == "song"}'
+                           class.stem='{studio.Hearing.Value == option.Kind &amp;&amp; option.Kind != "song"}' value="{option.Label}"/>
+                  </button>
+                </each>
+              </flex>
+              <label class="small-fog role" value="{studio.Role.Value}"/>
+            </flex>
+            <details class="aligner">
+              <flex class="aligner-summary">
+                <label class="eyebrow" value="Aligner"/>
+                <label class="small-fog" value='{studio.Language.Value + (studio.Turned.Value > 0 ? $" · {studio.Turned.Value} changed" : "")}'/>
+              </flex>
+              <flex class="aligner-body">
+                <grid class="knobs">
+                  <each items="{studio.Knobs.Value}" as="knob" key='{knob.Text("name") ?? ""}'>
+                    <studio-knob model="{studio}" knob="{knob}"/>
+                  </each>
+                </grid>
+                <button class="studio-button start" disabled="{studio.Turned.Value == 0}" on.click="{studio.ResetSettings}">
+                  <label class="studio-button-text" value="Reset to defaults"/>
+                </button>
+              </flex>
+            </details>
+            <if condition="{!large.Value}">
+              <segmented class="pane-switch" options='{new List&lt;(string, string)&gt; { ("source", "Source text"), ("lrc", "LRC") }}' bind.value="{studio.Pane}"/>
+            </if>
+            <flex class="sheets">
+              <if condition='{large.Value || studio.Pane.Value == "source"}' keep="true">
+                <flex class="sheet sheet-source">
+                  <flex class="sheet-head">
+                    <label class="eyebrow wide-only" value="Source text"/>
+                    <flex class="candidate">
+                      <select-field options="{studio.CandidateOptions}" value="{studio.Chosen.Value}" disabled="{studio.Candidates.Value.Count == 0}"
+                                    empty="No text found: paste one, or a textove link below" on.picked="{studio.Choose}"/>
+                    </flex>
+                  </flex>
+                  <flex class="search-row">
+                    <text-input class="field studio-field grows" placeholder="https://textove.com/…-tekst" bind.value="{studio.Link}" on.commit="{studio.FetchLink}"/>
+                    <button class="studio-button" disabled='{studio.Busy.Value != "" || studio.Link.Value.Trim() == ""}' on.click="{studio.FetchLink}">
+                      <label class="studio-button-text" value="Fetch"/>
+                    </button>
+                  </flex>
+                  <text-input class="field studio-area" multiline="true" bind.value="{studio.Source}"/>
+                  <label class="small-fog" value="One sung line per line. Order and repeats do not matter to map mode; a missing line, a wrong word or a stanza typed as one line do."/>
+                  <button class="primary start" disabled='{studio.Busy.Value != "" || studio.Source.Value.Trim() == ""}' on.click="{studio.Regenerate}">
+                    <label class="primary-text" value="Regenerate"/>
+                  </button>
+                </flex>
+              </if>
+              <if condition='{large.Value || studio.Pane.Value == "lrc"}' keep="true">
+                <flex class="sheet sheet-lrc">
+                  <flex class="sheet-head">
+                    <label class="eyebrow wide-only" value="LRC"/>
+                    <label class="small-fog wide-only keys" value="Ctrl+Enter line to playhead · Alt+↑↓ −/+0.1 s"/>
+                    <button class="studio-button" disabled='{studio.Lrc.Value.Trim() == ""}' on.click="{studio.Save}">
+                      <label class="studio-button-text" value="Save"/>
+                    </button>
+                  </flex>
+                  <lrc-box model="{studio}"/>
+                  <if condition="{studio.Flagged.Value.Count > 0}">
+                    <label class="eyebrow tone-ember flagged-head" value="Flagged by Lirika · {studio.Flagged.Value.Count}"/>
+                    <each items="{studio.Flagged.Value}" as="line">
+                      <button class="flagged" on.click='{() => PlayerState.Seek(line.Number("start"))}'>
+                        <flex class="flagged-line">
+                          <label class="mono-text" value='{StudioModel.Stamp(line.Number("start"))}'/>
+                          <label class="note chalk" value='{line.Text("text") ?? ""}'/>
+                        </flex>
+                        <label class="small-ember" value='{string.Join(", ", line.Strings("flags"))}'/>
+                      </button>
+                    </each>
+                  </if>
+                </flex>
+              </if>
+            </flex>
+          </if>
+        </flex>
+      </flex>
+      <if condition='{studio.Track.Value != ""}'>
+        <flex class="console">
+          <tooltip class="now-line" text="Play from this line">
+            <button class="now-button" disabled="{studio.Now.Value == null}" on.click="{studio.PlayNowLine}">
+              <label class="now-stamp" value='{studio.Now.Value?.At is { } at ? StudioModel.Stamp(at) : "[--:--.--]"}'/>
+              <label class="now-text" value='{studio.Now.Value is { } line ? (line.Text != "" ? line.Text : "—") : "No line at the playhead yet"}'/>
+            </button>
+          </tooltip>
+          <if condition='{large.Value || studio.Pane.Value == "lrc"}'>
+            <flex class="timing">
+              <button class="studio-button" disabled='{studio.Lrc.Value.Trim() == ""}' on.click="{() => studio.Nudge(-0.1)}">
+                <label class="studio-button-text" value="−0.1 s"/>
+              </button>
+              <button class="studio-button grows" disabled='{studio.Lrc.Value.Trim() == ""}' on.click="{studio.AtPlayhead}">
+                <label class="studio-button-text" value="Line to playhead"/>
+              </button>
+              <button class="studio-button" disabled='{studio.Lrc.Value.Trim() == ""}' on.click="{() => studio.Nudge(0.1)}">
+                <label class="studio-button-text" value="+0.1 s"/>
+              </button>
+            </flex>
+          </if>
+        </flex>
+      </if>
+    </region>
+  </layout>
+</sundex>

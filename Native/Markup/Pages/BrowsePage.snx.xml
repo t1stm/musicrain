@@ -1,0 +1,50 @@
+<sundex version="2.0" component="browse-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/BrowsePage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="page centered">
+      <flex class="page-column">
+        <flex class="title-block">
+          <label class="eyebrow tone-gold" value="The library"/>
+          <label class="h1 hint-title" value="Browse by folder"/>
+          <label class="prose hint-text" value="The music database in the shape it is stored in. Open a folder to see what is inside it."/>
+        </flex>
+        <if condition="{loading.Value}">
+          <flex class="rows">
+            <each items="{Enumerable.Range(0, 8)}" as="slot">
+              <row-skeleton/>
+            </each>
+          </flex>
+        </if>
+        <else-if condition="{root.Value == null}">
+          <label class="prose" value="The library could not be reached. Try again shortly."/>
+        </else-if>
+        <else-if condition="{root.Value is { Folders.Count: 0, Files.Count: 0 }}">
+          <label class="prose" value="The library is empty. Once the server has indexed a folder of music it shows up here."/>
+        </else-if>
+        <else>
+          <flex class="section">
+            <section-head text='{$"{root.Value!.Folders.Count} {(root.Value!.Folders.Count == 1 ? "folder" : "folders")}"}' tone="gold"/>
+            <flex class="rows">
+              <each items="{root.Value!.Folders}" as="folder" key="{folder.Path}">
+                <folder-row folder="{folder}"/>
+              </each>
+            </flex>
+          </flex>
+          <if condition="{root.Value!.Files.Count > 0}">
+            <flex class="section">
+              <section-head text="Not in a folder · {root.Value!.Files.Count}"/>
+              <flex class="rows">
+                <each items="{root.Value!.Files}" as="file" key="{file.Id}">
+                  <song-row result="{file}" origin="{origin}"/>
+                </each>
+              </flex>
+            </flex>
+          </if>
+        </else>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

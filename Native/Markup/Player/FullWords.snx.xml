@@ -1,0 +1,22 @@
+<sundex version="2.0" component="full-words">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="centered" type="bool" default="false"/>
+    <prop name="width" type="float" default="0"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/FullWords.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="words" class.centered="{centered}" max-width="{width > 0 ? width : 416}">
+      <if condition='{Current.Album.Value != ""}'>
+        <button class="album-link" on.click="{OpenAlbum}">
+          <label class="eyebrow album-text link-text" value="{Current.Album.Value}"/>
+        </button>
+      </if>
+      <label class="full-title" class.phone="{phone.Value}" class.centered="{centered}" value="{Current.Name.Value}"/>
+      <artist-link artist="{Current.Artist.Value}" tone="big"/>
+    </flex>
+  </layout>
+</sundex>

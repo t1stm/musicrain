@@ -1,0 +1,50 @@
+<sundex version="2.0" component="svc-dunav">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcDunav.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <flex class="below-small">
+        <admin-action target="{serviceName}" action="evict-all" label="Evict everything" danger="true"
+                      confirm="{&quot;Evict every cached entry?\n\nAnything still streaming finishes on its own handle; the next request re-fetches.&quot;}"/>
+      </flex>
+      <if condition="{entries.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="6">
+          <td class="th"><label class="eyebrow" value="What"/></td>
+          <td class="th"><label class="eyebrow" value="Size"/></td>
+          <td class="th"><label class="eyebrow" value="State"/></td>
+          <td class="th"><label class="eyebrow" value="Type"/></td>
+          <td class="th"><label class="eyebrow" value="Expires"/></td>
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <each items="{entries.Value}" as="entry" key='{entry.Text("key") ?? ""}'>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{entry.Text("label") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{Lib.Bytes(entry.Number("bytes"))}'/></td>
+            <td class="cell">
+              <flex class="chip-outline">
+                <label class="small-text" class.tone-primary='{entry.Text("state") == "complete"}' class.tone-gold='{entry.Text("state") == "downloading"}'
+                       value='{entry.Text("state") ?? ""}'/>
+              </flex>
+            </td>
+            <td class="cell"><label class="cell-mono" value='{entry.Text("contentType") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-text" value='{entry.Text("expiresUtc") is { } expires ? $"in {Lib.Ago(expires)}" : "—"}'/></td>
+            <td class="cell cell-actions">
+              <admin-action target="{serviceName}" action="evict" label="Evict" parameters='{new[] { AdminModel.Pair("key", entry.Text("key")) }}'/>
+            </td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

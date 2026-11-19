@@ -1,0 +1,48 @@
+<sundex version="2.0" component="service-tracks">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/ServiceTracks.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <cache-browser ref="browser" target="{serviceName}" table="tracks" filter="downloaded" filter-label="Downloaded only">
+      <table class="boxed table" columns="7">
+        <td class="th"><label class="eyebrow" value="Track"/></td>
+        <td class="th"><label class="eyebrow" value="Artist"/></td>
+        <td class="th"><label class="eyebrow" value="Album"/></td>
+        <td class="th"><label class="eyebrow" value="Length"/></td>
+        <td class="th"><label class="eyebrow" value="Downloaded"/></td>
+        <td class="th"><label class="eyebrow" value="ID"/></td>
+        <td class="th"><label class="eyebrow" value=""/></td>
+        <each items="{browser.Rows.Value}" as="track">
+          <td class="cell" wraps="true"><label class="cell-text wrapping" value='{track.Text("name") ?? "—"}'/></td>
+          <td class="cell" wraps="true"><label class="cell-text wrapping" value='{track.Text("artist") ?? "—"}'/></td>
+          <td class="cell" wraps="true"><label class="cell-text wrapping" value='{track.Text("album") ?? "—"}'/></td>
+          <td class="cell"><label class="cell-mono" value='{Lib.Clock(track.Text("duration"))}'/></td>
+          <td class="cell">
+            <if condition='{track.Text("format") != null}'>
+              <tooltip text='{track.HasNumber("at") ? $"Downloaded {DateTimeOffset.FromUnixTimeSeconds((long)track.Number("at")).LocalDateTime}" : ""}'>
+                <flex class="downloaded">
+                  <flex class="chip-outline">
+                    <label class="small-text" value='{track.Text("format")}'/>
+                  </flex>
+                  <label class="cell-mono" value='{Lib.Bytes(track.Number("bytes"))}'/>
+                </flex>
+              </tooltip>
+            </if>
+            <else>
+              <label class="cell-text" value="—"/>
+            </else>
+          </td>
+          <td class="cell"><label class="cell-mono" value='{track.Text("id") ?? ""}'/></td>
+          <td class="cell cell-actions">
+            <track-actions name="{serviceName}" track="{track}" library="{library.Value}"/>
+          </td>
+        </each>
+      </table>
+    </cache-browser>
+  </layout>
+</sundex>

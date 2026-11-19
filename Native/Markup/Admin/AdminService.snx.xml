@@ -1,0 +1,81 @@
+<sundex version="2.0" component="admin-service">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminService.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <flex class="service-title">
+        <label class="admin-heading" value="{name.Value}"/>
+        <if condition="{service.Value != null}">
+          <label class="mono-small" value='{service.Value?.Url ?? ""}'/>
+        </if>
+      </flex>
+      <if condition="{service.Value != null}">
+        <flex class="service-status">
+          <label class="small-text" class.tone-primary="{service.Value?.Up == true}" class.tone-ember="{service.Value?.Up != true}"
+                 value='{service.Value?.Up == true ? "up" : "not answering"}'/>
+          <label class="small-text" value="· refreshed {refreshed.Value}"/>
+          <if condition="{!Fleet.May(name.Value)}">
+            <label class="small-text" value='{"· " + Fleet.Needs(name.Value).Replace("Needs", "acting needs")}'/>
+          </if>
+        </flex>
+      </if>
+      <flex class="service-tabs">
+        <button class="service-tab" class.on='{tab.Value == "state"}' on.click='{() => tab.Value = "state"}'>
+          <label class="service-tab-text" class.on='{tab.Value == "state"}' value="State"/>
+        </button>
+        <button class="service-tab" class.on='{tab.Value == "requests"}' on.click='{() => tab.Value = "requests"}'>
+          <label class="service-tab-text" class.on='{tab.Value == "requests"}' value="Requests"/>
+        </button>
+      </flex>
+      <if condition='{tab.Value == "requests"}'>
+        <admin-requests target="{name.Value}"/>
+      </if>
+      <else-if condition='{shape.Value == "loading"}'>
+        <flex class="checking">
+          <panel class="skeleton sk-card"/>
+          <panel class="skeleton sk-table"/>
+        </flex>
+      </else-if>
+      <else-if condition='{shape.Value == "none"}'>
+        <label class="note" value="Oko watches no target called {name.Value}."/>
+      </else-if>
+      <else-if condition='{shape.Value == "down"}'>
+        <flex class="boxed">
+          <label class="note note-failed boxed-text" value="Not answering — {service.Value?.Error}"/>
+        </flex>
+      </else-if>
+      <else-if condition='{kind.Value == "dunav"}'>
+        <svc-dunav name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "dom"}'>
+        <svc-dom name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "local"}'>
+        <svc-library name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "bot"}'>
+        <svc-bot name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "selo"}'>
+        <svc-selo name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "deezer"}'>
+        <svc-deezer name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "youtube"}'>
+        <svc-youtube name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else-if condition='{kind.Value == "spotify"}'>
+        <svc-spotify name="{name.Value}" snapshot="{snapshot.Value}"/>
+      </else-if>
+      <else>
+        <label class="note below" value="No state of its own — see the Requests tab."/>
+        <flex class="boxed raw">
+          <label class="cell-mono wrapping" value="{snapshot.Value.Pretty}"/>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,21 @@
+<sundex version="2.0" component="row-skeleton">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="numbered" type="bool" default="false"/>
+  </props>
+
+  <layout>
+    <flex class="skeleton-row">
+      <if condition="{numbered}">
+        <panel class="skeleton sk-number"/>
+      </if>
+      <panel class="skeleton sk-cover"/>
+      <flex class="sk-words">
+        <panel class="skeleton sk-line-long"/>
+        <panel class="skeleton sk-line-short"/>
+      </flex>
+      <panel class="skeleton sk-duration"/>
+    </flex>
+  </layout>
+</sundex>

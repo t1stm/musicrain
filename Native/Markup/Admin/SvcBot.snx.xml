@@ -1,0 +1,105 @@
+<sundex version="2.0" component="svc-bot">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcBot.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <label class="eyebrow table-head" value="Accounts"/>
+      <if condition="{accounts.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="No accounts connected."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="5">
+          <td class="th"><label class="eyebrow" value="Account"/></td>
+          <td class="th"><label class="eyebrow" value="Role"/></td>
+          <td class="th"><label class="eyebrow" value="Guilds"/></td>
+          <td class="th"><label class="eyebrow" value="Playing in"/></td>
+          <td class="th"><label class="eyebrow" value="Status"/></td>
+          <each items="{accounts.Value}" as="account" key='{account.Text("name") ?? ""}'>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{account.Text("username") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-text" value='{account.Flag("master") ? "master" : "secondary"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{account.Count("guilds")}'/></td>
+            <td class="cell"><label class="cell-mono" value='{account.Count("playing")}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{StatusText(account.Child("status"))}'/></td>
+          </each>
+        </table>
+      </else>
+      <label class="eyebrow table-head spaced" value="Discord status"/>
+      <if condition="{accounts.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="No accounts connected."/>
+        </flex>
+      </if>
+      <else>
+        <flex class="boxed">
+          <each items="{numberedAccounts.Value}" as="row" key='{row.Account.Text("name") ?? ""}'>
+            <bot-status name="{serviceName}" account="{row.Account}" ruled="{!row.First}"/>
+          </each>
+        </flex>
+      </else>
+      <label class="eyebrow table-head spaced" value="Players"/>
+      <if condition="{players.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="8">
+          <td class="th"><label class="eyebrow" value="Account"/></td>
+          <td class="th"><label class="eyebrow" value="Guild"/></td>
+          <td class="th"><label class="eyebrow" value="Channel"/></td>
+          <td class="th"><label class="eyebrow" value="Listeners"/></td>
+          <td class="th"><label class="eyebrow" value="Playing"/></td>
+          <td class="th"><label class="eyebrow" value="Queue"/></td>
+          <td class="th"><label class="eyebrow" value="Position"/></td>
+          <td class="th"><label class="eyebrow" value="Loop"/></td>
+          <each items="{numberedPlayers.Value}" as="row" key="{row.Key}">
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Player.Text("account") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Player.Text("guild") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Player.Text("channel") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{row.Player.Count("listeners")}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value="{Playing(row.Player)}"/></td>
+            <td class="cell"><label class="cell-mono" value='{row.Player.Number("queueLength") > 0 ? $"{row.Player.Number("currentIndex") + 1}/{row.Player.Number("queueLength")}" : "empty"}'/></td>
+            <td class="cell"><label class="cell-mono" value="{Position(row.Player)}"/></td>
+            <td class="cell"><label class="cell-text" value='{row.Player.Text("loop") == "None" ? "—" : row.Player.Text("loop") ?? "—"}'/></td>
+          </each>
+        </table>
+      </else>
+      <label class="eyebrow table-head spaced" value="Audit"/>
+      <if condition="{events.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="7">
+          <td class="th"><label class="eyebrow" value="When"/></td>
+          <td class="th"><label class="eyebrow" value="What"/></td>
+          <td class="th"><label class="eyebrow" value="Account"/></td>
+          <td class="th"><label class="eyebrow" value="Guild"/></td>
+          <td class="th"><label class="eyebrow" value="Channel"/></td>
+          <td class="th"><label class="eyebrow" value="Who"/></td>
+          <td class="th"><label class="eyebrow" value="Detail"/></td>
+          <each items="{events.Value}" as="row" key="{row.Key}">
+            <td class="cell"><label class="cell-text" value='{$"{Lib.Ago(row.Event.Text("at") ?? "")} ago"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{row.Event.Text("kind") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Event.Text("account") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Event.Text("guild") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Event.Text("channel") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Event.Text("user") ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{row.Event.Text("detail") ?? "—"}'/></td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

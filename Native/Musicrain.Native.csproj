@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>musicrain</RootNamespace>
+    <AssemblyName>musicrain</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>preview</LangVersion>
+    <SixLaborsLicenseKey>$(SIXLABORS_LICENSE_KEY)</SixLaborsLicenseKey>
+    <!-- The mock backend and its fixtures are a project of their own. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Markup 2.0: every .snx.xml under Markup/ compiles to a class in this namespace, reading AppContext. -->
+    <SundexMarkupNamespace>Musicrain.Markup</SundexMarkupNamespace>
+    <SundexMarkupContext>Musicrain.AppContext</SundexMarkupContext>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**;Tools/**;Tests/**"/>
+    <EmbeddedResource Include="Assets/**/*"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sundex.Components" Version="$(SundexVersion)"/>
+    <PackageReference Include="Sundex.Engine" Version="$(SundexVersion)"/>
+    <PackageReference Include="Sundex.Markup" Version="$(SundexVersion)"/>
+    <PackageReference Include="Sundex.Reactive" Version="$(SundexVersion)"/>
+    <ProjectReference Include="../BASS.Redist/BASS.Redist.csproj"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.6.0"/>
+  </ItemGroup>
+
+  <!-- A Release build the headless harness can still drive: dotnet build -c Release -p:ProbeBuild=true -->
+  <PropertyGroup Condition="'$(ProbeBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);PROBE</DefineConstants>
+  </PropertyGroup>
+</Project>

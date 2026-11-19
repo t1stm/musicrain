@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Native/">
+    <Project Path="Native/Musicrain.Native.csproj" />
+  </Folder>
+  <Folder Name="/Native/Tests/">
+    <Project Path="Native/Tests/MockApi/MockApi.csproj" />
+  </Folder>
+  <Project Path="BASS.Redist/BASS.Redist.csproj" />
+</Solution>

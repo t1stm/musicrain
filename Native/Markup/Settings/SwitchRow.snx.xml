@@ -1,0 +1,16 @@
+<sundex version="2.0" component="switch-row">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <prop name="label" type="string"/>
+    <prop name="on" type="bool"/>
+    <event name="changed" type="bool"/>
+  </props>
+
+  <layout>
+    <button class="switch-row" on.click="{() => changed(!on)}">
+      <label class="switch-label" value="{label}"/>
+      <switch value="{on}" pointer-events="none"/>
+    </button>
+  </layout>
+</sundex>

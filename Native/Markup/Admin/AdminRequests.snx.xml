@@ -1,0 +1,53 @@
+<sundex version="2.0" component="admin-requests">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="target" type="string"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/AdminRequests.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <flex class="admin-bar below-small">
+        <button class="admin-button" on.click="{Load}">
+          <label class="admin-button-text" value="Refresh"/>
+        </button>
+        <if condition="{rows.Value != null}">
+          <label class="small-text" value="{rows.Value?.Count} recent requests"/>
+        </if>
+      </flex>
+      <if condition='{error.Value != ""}'>
+        <flex class="boxed">
+          <label class="note note-failed boxed-text" value="{error.Value}"/>
+        </flex>
+      </if>
+      <else-if condition="{rows.Value == null}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Loading…"/>
+        </flex>
+      </else-if>
+      <else-if condition="{rows.Value!.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </else-if>
+      <else>
+        <table class="boxed table" columns="5">
+          <td class="th"><label class="eyebrow" value="When"/></td>
+          <td class="th"><label class="eyebrow" value="Method"/></td>
+          <td class="th"><label class="eyebrow" value="Path"/></td>
+          <td class="th"><label class="eyebrow" value="Status"/></td>
+          <td class="th"><label class="eyebrow" value="Time"/></td>
+          <each items="{numbered.Value}" as="entry" key="{entry.Key}">
+            <td class="cell"><label class="cell-text" value="{Lib.Ago(entry.Row.At)} ago"/></td>
+            <td class="cell"><label class="cell-mono" value="{entry.Row.Method}"/></td>
+            <td class="cell" wraps="true"><label class="cell-mono wrapping" value="{Lib.Dec(entry.Row.Path)}"/></td>
+            <td class="cell"><label class="cell-mono" font-color="{Theme.Status(entry.Row.Status)}" value="{entry.Row.Status.ToString()}"/></td>
+            <td class="cell"><label class="cell-mono" value="{entry.Row.Milliseconds:0} ms"/></td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,22 @@
+<sundex version="2.0" component="full-rail">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Player/FullRail.snx.csx" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="rail">
+      <button class="icon-button" class.on="{lyricsOpen.Value}" width="{size.Value}" height="{size.Value}"
+              on.click="{() => LyricsState.Open = !LyricsState.Open}">
+        <label class="icon-glyph" class.on="{lyricsOpen.Value}" value="{Hero.MusicalNote}"/>
+      </button>
+      <button class="icon-button" width="{size.Value}" height="{size.Value}" on.click="{Queue.Shuffle}">
+        <label class="icon-glyph" value="{Hero.ArrowsRightLeft}"/>
+      </button>
+      <dock-button tab="chat" size="{size.Value}"/>
+      <dock-button tab="queue" size="{size.Value}"/>
+      <quality-chip/>
+      <volume-control/>
+      <shape-button size="{size.Value}"/>
+    </flex>
+  </layout>
+</sundex>

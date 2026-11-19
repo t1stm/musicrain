@@ -1,0 +1,23 @@
+<sundex version="2.0" component="player-micro">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Player/PlayerMicro.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="micro-shape">
+      <if condition='{Current.Thumbnail.Value != ""}'>
+        <image class="micro-cover" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value, Lib.Card)}"/>
+        <panel class="cover-shade"/>
+      </if>
+      <panel class="micro-rail" class.holding='{status.Value == "holding"}' class.synced='{status.Value == "synced"}'/>
+      <flex class="micro-words">
+        <label class="micro-name" value='{Current.Name.Value == "" ? "Nothing playing" : Current.Name.Value}'/>
+        <label class="micro-artist" value="{Current.Artist.Value}"/>
+      </flex>
+      <flex class="micro-controls">
+        <player-controls size="44"/>
+      </flex>
+      <seek-bar micro="true"/>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,32 @@
+<sundex version="2.0" component="song-card">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="song" type="Musicrain.Logic.SearchResult"/>
+    <prop name="origin" type="Musicrain.Logic.Origin?" default="{null}"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/SongCard.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex ref="card" class="song-card">
+      <button class="song-art" on.click="{() => Queue.PlayNow(item)}" on.right-click="{() => Context.Menu.Track(item, card)}">
+        <image class="song-sleeve" src="{Lib.CoverOrEmpty(item.ThumbnailUrl, Lib.Card)}"/>
+        <panel class="song-veil"/>
+        <flex class="song-cue">
+          <label class="song-cue-icon" value="{Hero.Play}"/>
+        </flex>
+      </button>
+      <flex class="song-badge">
+        <source-badge of="{item.Id}" square="true"/>
+      </flex>
+      <flex class="song-words">
+        <label class="song-name" value='{item.Name ?? ""}'/>
+        <artist-link artist="{item.Artist}" tone="card"/>
+      </flex>
+      <button class="song-add" class.added="{added.Value}" on.click="{Add}">
+        <label class="song-add-icon" value="{added.Value ? Hero.Check : Hero.Plus}"/>
+      </button>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,66 @@
+<sundex version="2.0" component="invite-card">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <event name="close"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Settings/InviteCard.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="gate-card">
+      <gate-rain columns="15" inset="24" fallen="{column => column &lt; 15 - standing.Peek}" spent="{() => done.Peek}"/>
+      <if condition="{invite.Value != null}">
+        <flex class="gate-body">
+          <flex class="gate-top">
+            <label class="eyebrow" class.tone-ember="{done.Value}" class.tone-primary="{!done.Value}"
+                   value='{ended.Value ? "Ended" : expired.Value ? "Expired" : "Add friends"}'/>
+            <label class="eyebrow" value='{ended.Value ? $"{Friends.MinutesAndSeconds(left.Value)} was left" : $"{Friends.MinutesAndSeconds(left.Value)} left"}'/>
+          </flex>
+          <label class="gate-title gate-title-top" value='{ended.Value ? "You ended this code" : expired.Value ? "This code ran out" : "Scan with a phone camera"}'/>
+          <image class="qr" opacity="{done.Value ? 0.12f : 1f}" src="{Qr.File(Friends.InviteLink(invite.Value!.Code))}"/>
+          <label class="code" class.spent="{done.Value}" value="{Friends.Spaced(invite.Value!.Code)}"/>
+          <label class="note centered-text" value='{ended.Value ? "Nobody else can use it. Everyone who joined stays a friend." : expired.Value ? "Codes last 15 minutes. Make a new one to add more people." : "Everyone who scans it becomes your friend."}'/>
+          <if condition="{invite.Value!.Joined.Count > 0}">
+            <flex class="joined">
+              <label class="eyebrow" value="Joined · {invite.Value!.Joined.Count}"/>
+              <flex class="joined-names">
+                <each items="{invite.Value!.Joined}" as="name" key="{name}">
+                  <flex class="joined-name">
+                    <flex class="initial small-initial">
+                      <label class="initial-text small-initial-text" value="{name[..1]}"/>
+                    </flex>
+                    <label class="note chalk" value="{name}"/>
+                  </flex>
+                </each>
+              </flex>
+            </flex>
+          </if>
+          <flex class="gate-buttons">
+            <if condition="{done.Value}">
+              <button class="primary grows" on.click="{NewCode}">
+                <label class="primary-text" value="New code"/>
+              </button>
+            </if>
+            <else>
+              <button class="primary grows" on.click="{Copy}">
+                <label class="primary-text" value='{copied.Value ? "Copied" : "Copy link"}'/>
+              </button>
+            </else>
+            <button class="quiet grows" on.click="{close}">
+              <label class="outline-text" value="Done"/>
+            </button>
+          </flex>
+          <if condition="{!done.Value}">
+            <button class="text-button centered-self" on.click="{() => Async.Run(Friends.EndInvite)}">
+              <label class="quiet-text" value="End code"/>
+            </button>
+          </if>
+          <if condition='{Friends.Error.Value != ""}'>
+            <label class="note note-failed centered-text" value="{Friends.Error.Value}"/>
+          </if>
+        </flex>
+      </if>
+    </flex>
+  </layout>
+</sundex>

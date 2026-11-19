@@ -1,0 +1,19 @@
+<sundex version="2.0" component="player-phone-bar">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <layout>
+    <flex class="phone-bar">
+      <flex class="phone-row">
+        <track-info phone="true"/>
+        <quality-chip stacked="true"/>
+        <shape-button size="48" glyph="20"/>
+      </flex>
+      <seek-bar phone="true"/>
+      <flex class="phone-controls">
+        <dock-button tab="chat" size="48" glyph="20"/>
+        <player-controls size="52" filled="true"/>
+        <dock-button tab="queue" size="48" glyph="20"/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

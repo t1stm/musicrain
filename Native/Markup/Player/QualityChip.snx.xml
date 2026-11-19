@@ -1,0 +1,24 @@
+<sundex version="2.0" component="quality-chip">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <!-- The phone bar's: codec over bitrate, like the spec label on a cassette's spine. -->
+    <prop name="stacked" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/QualityChip.snx.csx" imports="[Musicrain.Stores]"/>
+
+  <layout>
+    <button ref="chip" class="chip" class.chip-stacked="{stacked}" on.click="{Toggle}">
+      <if condition="{stacked}">
+        <label class="chip-text chip-line" value="{Quality.Codec.Value}"/>
+        <if condition='{Quality.Codec.Value != "FLAC"}'>
+          <label class="chip-text chip-line chip-chalk" value="{Quality.Bitrate.Value.ToString()}"/>
+        </if>
+      </if>
+      <else>
+        <label class="chip-text" value='{Quality.Codec.Value == "FLAC" ? "FLAC" : $"{Quality.Codec.Value} · {Quality.Bitrate.Value}"}'/>
+      </else>
+    </button>
+  </layout>
+</sundex>

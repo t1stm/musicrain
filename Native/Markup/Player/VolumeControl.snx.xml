@@ -1,0 +1,12 @@
+<sundex version="2.0" component="volume-control">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="volume">
+      <label class="volume-icon" value="{AudioState.Volume.Value > 0 ? Hero.SpeakerWave : Hero.SpeakerXMark}"/>
+      <slider class="volume-track" max="1" wheel-step="0.05" hit-slop="6" bind.value="{AudioState.Volume}"/>
+    </flex>
+  </layout>
+</sundex>

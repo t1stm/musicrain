@@ -1,0 +1,22 @@
+name: Check Sundex references
+
+on:
+  pull_request:
+    paths: ['Native/**', 'Musicrain.Native.slnx', '.github/workflows/sundex-references.yml']
+  push:
+    paths: ['Native/**', 'Musicrain.Native.slnx', '.github/workflows/sundex-references.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Require Sundex package references
+        run: |
+          if git grep -nE '(Include|Path)="[^"]*[/\\]Sundex\.[^"/\\]+\.csproj"' -- 'Native/*.csproj' 'Musicrain.Native.slnx'; then
+            echo "::error::Restore the package references with UseLocalSundex.sh --restore before committing."
+            exit 1
+          fi

@@ -1,0 +1,53 @@
+<sundex version="2.0" component="folder-row">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="folder" type="Musicrain.Logic.BrowseFolder"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/FolderRow.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="folder">
+      <button ref="head" class="folder-head" on.click="{Toggle}" on.right-click="{Menu}">
+        <flex class="folder-tile" class.open="{open.Value}">
+          <label class="folder-icon" value="{open.Value ? Hero.FolderOpen : Hero.Folder}"/>
+        </flex>
+        <label class="folder-name" value="{entry.Name}"/>
+        <flex class="folder-facts">
+          <label class="folder-count" value="{entry.Songs.ToString()}"/>
+          <label class="folder-chevron" value="{open.Value ? Hero.ChevronDown : Hero.ChevronRight}"/>
+        </flex>
+        <flex class="row-actions">
+          <dots on.open="{Menu}"/>
+        </flex>
+      </button>
+      <if condition="{open.Value}">
+        <flex class="folder-children">
+          <if condition="{loading.Value}">
+            <label class="folder-note" value="Opening…"/>
+          </if>
+          <else-if condition="{failed.Value}">
+            <flex class="folder-failed">
+              <label class="note" value="Could not open this folder."/>
+              <button class="small-button" on.click="{() => Async.Run(Load)}">
+                <label class="small-text" value="Try again"/>
+              </button>
+            </flex>
+          </else-if>
+          <else-if condition="{level.Value is { Folders.Count: 0, Files.Count: 0 }}">
+            <label class="folder-note" value="This folder has no tracks."/>
+          </else-if>
+          <else-if condition="{level.Value != null}">
+            <each items="{level.Value!.Folders}" as="child" key="{child.Path}">
+              <folder-row folder="{child}"/>
+            </each>
+            <each items="{level.Value!.Files}" as="file" key="{file.Id}">
+              <song-row result="{file}" origin="{origin}"/>
+            </each>
+          </else-if>
+        </flex>
+      </if>
+    </flex>
+  </layout>
+</sundex>

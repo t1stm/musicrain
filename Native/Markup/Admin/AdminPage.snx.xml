@@ -1,0 +1,16 @@
+<sundex version="2.0" component="admin-page">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminPage.snx.csx" imports="[Musicrain.Core]"/>
+
+  <layout>
+    <flex ref="page" class="page centered">
+      <flex class="admin-column">
+        <staff-gate>
+          <admin-shell/>
+          <admin-key-form slot="outsider"/>
+        </staff-gate>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

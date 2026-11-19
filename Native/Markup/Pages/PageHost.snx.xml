@@ -1,0 +1,52 @@
+<sundex version="2.0" component="page-host">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/PageHost.snx.csx" imports="[Musicrain.Core]"/>
+
+  <layout>
+    <region>
+      <if condition='{section.Value == "/"}'>
+        <home-page/>
+      </if>
+      <else-if condition='{section.Value == "/search"}'>
+        <search-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/album"}'>
+        <album-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/artist"}'>
+        <artist-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/browse"}'>
+        <browse-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/history"}'>
+        <history-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/playlists"}'>
+        <playlists-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/playlist"}'>
+        <playlist-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/rooms"}'>
+        <rooms-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/room"}'>
+        <room-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/studio"}'>
+        <studio-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/admin"}'>
+        <admin-page/>
+      </else-if>
+      <else-if condition='{section.Value == "/settings"}'>
+        <settings-page/>
+      </else-if>
+      <else>
+        <label class="placeholder" value="No page at {section.Value}."/>
+      </else>
+    </region>
+  </layout>
+</sundex>

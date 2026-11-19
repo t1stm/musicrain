@@ -1,0 +1,29 @@
+<sundex version="2.0" component="shell">
+  <style language="sundex" src="Markup/Shell/Shell.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/Shell.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="shell">
+      <if condition="{!viewport.Micro.Value}">
+        <site-header/>
+        <if condition="{RoomSession.InRoom}">
+          <session-strip/>
+        </if>
+        <flex class="page-frame">
+          <flex class="page-box" class.page-docked="{docked.Value}">
+            <page-host/>
+          </flex>
+        </flex>
+      </if>
+      <player/>
+      <dock-sheet/>
+      <skip-notice/>
+      <if condition="{Context.Menu.Open.Value != null}">
+        <portal>
+          <track-menu/>
+        </portal>
+      </if>
+    </flex>
+  </layout>
+</sundex>

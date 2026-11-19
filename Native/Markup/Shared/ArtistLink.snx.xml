@@ -1,0 +1,24 @@
+<sundex version="2.0" component="artist-link">
+  <style language="sundex" src="Markup/Shared/Shared.snx.ss"/>
+
+  <props>
+    <prop name="artist" type="string?"/>
+    <!-- row (the default), small, or big: the credit's size and colour where it stands. -->
+    <prop name="tone" type="string" default="row"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Shared/ArtistLink.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="artists">
+      <each items="{names.Value}" as="name" index="index">
+        <if condition="{index.Value > 0}">
+          <label class="artist-text" class.small='{tone == "small"}' class.big='{tone == "big"}' class.card='{tone == "card"}' class.eyebrow-tone='{tone == "eyebrow"}' class.roll-tone='{tone == "roll"}' class.phone-tone='{tone == "phone"}' value=", "/>
+        </if>
+        <button class="artist-link" on.click="{() => Open(name)}">
+          <label class="artist-text link-text" class.small='{tone == "small"}' class.big='{tone == "big"}' class.card='{tone == "card"}' class.eyebrow-tone='{tone == "eyebrow"}' class.roll-tone='{tone == "roll"}' class.phone-tone='{tone == "phone"}' value="{name}"/>
+        </button>
+      </each>
+    </flex>
+  </layout>
+</sundex>

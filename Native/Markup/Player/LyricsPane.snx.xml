@@ -1,0 +1,31 @@
+<sundex version="2.0" component="lyrics-pane">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="phone" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/LyricsPane.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="lyrics">
+      <if condition='{status.Value == "loading"}'>
+        <label class="lyrics-note" value="Looking for the words…"/>
+      </if>
+      <else-if condition='{status.Value == "none"}'>
+        <label class="lyrics-note" value="No lyrics for this track."/>
+      </else-if>
+      <else-if condition='{status.Value == "error"}'>
+        <label class="lyrics-note lyrics-failed" value="The lyrics service is not answering."/>
+      </else-if>
+      <else-if condition='{words.Value is { Type: "Synchronized" }}'>
+        <synced-lyrics words="{words.Value!}" phone="{phone}"/>
+      </else-if>
+      <else-if condition="{words.Value != null}">
+        <flex class="lyrics-plain">
+          <label class="lyrics-text" class.phone="{phone}" value="{words.Value!.Text ?? &quot;&quot;}"/>
+        </flex>
+      </else-if>
+    </flex>
+  </layout>
+</sundex>

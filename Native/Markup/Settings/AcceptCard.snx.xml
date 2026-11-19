@@ -1,0 +1,83 @@
+<sundex version="2.0" component="accept-card">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <prop name="code" type="string"/>
+    <prop name="peek" type="Musicrain.Logic.InvitePeek?"/>
+    <prop name="invalid" type="bool"/>
+    <event name="accepted" type="Musicrain.Logic.AcceptAnswer"/>
+    <event name="close"/>
+    <event name="own-code"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Settings/AcceptCard.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="gate-card">
+      <gate-rain columns="15" inset="24" fallen="{column => column &lt; 15 - standing.Peek}" spent="{() => gone.Peek}"/>
+      <flex class="gate-body">
+        <flex class="gate-top">
+          <label class="eyebrow" class.tone-ember="{gone.Value}" class.tone-primary="{!gone.Value}" value="Friend code"/>
+          <label class="eyebrow" value='{gone.Value ? "Expired" : $"{minutes.Value} min left"}'/>
+        </flex>
+        <if condition="{shape.Value == 0}">
+          <label class="gate-title gate-title-top" value="That code ran out"/>
+          <label class="gate-text gate-text-top" value="Codes last 15 minutes. Ask for a new one."/>
+          <flex class="gate-buttons">
+            <if condition="{Account.SignedIn}">
+              <button class="primary grows" on.click="{own_code}">
+                <label class="primary-text" value="Show my code"/>
+              </button>
+            </if>
+            <button class="quiet grows" on.click="{close}">
+              <label class="outline-text" value="Done"/>
+            </button>
+          </flex>
+        </if>
+        <else-if condition="{shape.Value == 1}">
+          <label class="gate-title gate-title-top" value="{peek!.Username} wants to be friends"/>
+          <label class="gate-text gate-text-top" value='{$"Sign in or create an account to accept. The code works for another {minutes.Value} {(minutes.Value == 1 ? "minute" : "minutes")}."}'/>
+          <flex class="gate-buttons">
+            <button class="primary grows" on.click="{SignIn}">
+              <label class="primary-text" value="Sign in"/>
+            </button>
+            <button class="quiet grows" on.click="{close}">
+              <label class="outline-text" value="Not now"/>
+            </button>
+          </flex>
+          <flex class="joined">
+            <label class="small-note" value="Signed in on the home-screen app instead? Open Settings › Friends there and enter this code:"/>
+            <label class="code code-small" value="{Friends.Spaced(inviteCode.ToUpperInvariant())}"/>
+          </flex>
+        </else-if>
+        <else-if condition="{shape.Value == 2}">
+          <label class="gate-title gate-title-top" value="That’s your own code"/>
+          <label class="gate-text gate-text-top" value="Show it to the people you want to add, or send them the link. Everyone who uses it in the next 15 minutes becomes your friend."/>
+          <flex class="gate-buttons">
+            <button class="primary grows" on.click="{own_code}">
+              <label class="primary-text" value="Show my code"/>
+            </button>
+            <button class="quiet grows" on.click="{close}">
+              <label class="outline-text" value="Done"/>
+            </button>
+          </flex>
+        </else-if>
+        <else-if condition="{shape.Value == 3}">
+          <label class="gate-title gate-title-top" value="Add {peek!.Username} as a friend?"/>
+          <label class="gate-text gate-text-top" value="You’ll both see playlists shared with friends, and either of you can let the other edit one."/>
+          <flex class="gate-buttons">
+            <button class="primary grows" disabled="{busy.Value}" on.click="{Accept}">
+              <label class="primary-text" value='{busy.Value ? "Adding…" : $"Add {peek!.Username}"}'/>
+            </button>
+            <button class="quiet grows" on.click="{close}">
+              <label class="outline-text" value="Not now"/>
+            </button>
+          </flex>
+          <if condition='{Friends.Error.Value != ""}'>
+            <label class="note note-failed" value="{Friends.Error.Value}"/>
+          </if>
+        </else-if>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

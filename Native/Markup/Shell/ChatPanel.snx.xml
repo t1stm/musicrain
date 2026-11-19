@@ -1,0 +1,47 @@
+<sundex version="2.0" component="chat-panel">
+  <style language="sundex" src="Markup/Shell/Shell.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/ChatPanel.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="chat">
+      <if condition="{!RoomSession.InRoom}">
+        <flex class="chat-alone">
+          <label class="chat-title" value="You’re listening alone."/>
+          <label class="prose-sm" value="Rooms play one queue in time with everyone in them, and chat lives there."/>
+          <button class="primary" on.click='{() => Router.Goto("/rooms")}'>
+            <label class="primary-text" value="Browse rooms"/>
+          </button>
+          <label class="eyebrow" value="or start a room"/>
+        </flex>
+      </if>
+      <else>
+        <flex ref="log" class="chat-log">
+          <each items="{RoomSession.Chat.Value}" as="line" key="{line.Id}">
+            <if condition="{line.System}">
+              <flex class="chat-system">
+                <label class="eyebrow" value="System"/>
+                <label class="chat-system-text" value="{line.Text}"/>
+              </flex>
+            </if>
+            <else>
+              <flex class="chat-line">
+                <flex class="chat-head">
+                  <label class="chat-name" value="{line.Username}"/>
+                  <label class="chat-at" value="{line.At}"/>
+                </flex>
+                <label class="chat-text" value="{line.Text}"/>
+              </flex>
+            </else>
+          </each>
+          <empty>
+            <label class="prose-sm" value="Nothing said yet. Chat starts when you do."/>
+          </empty>
+        </flex>
+        <flex class="chat-compose">
+          <text-input class="field chat-field" placeholder="Message the room" max-length="500" bind.value="{draft}" on.commit="{Send}"/>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

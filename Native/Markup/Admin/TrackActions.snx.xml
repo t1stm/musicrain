@@ -1,0 +1,35 @@
+<sundex version="2.0" component="track-actions">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="track" type="Musicrain.Logic.JsonView"/>
+    <prop name="library" type="string?"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/TrackActions.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="actions">
+      <if condition="{format != null}">
+        <if condition='{format == "flac"}'>
+          <admin-action target="{serviceName}" action="demote" label="Demote to 320" parameters="{which}"
+                        confirm='{$"Replace the FLAC of \"{what}\" with MP3 320?"}'/>
+        </if>
+        <if condition='{format == "mp3"}'>
+          <admin-action target="{serviceName}" action="promote" label="Promote to FLAC" parameters="{which}"/>
+        </if>
+        <if condition='{library != null &amp;&amp; id.StartsWith("deezer://")}'>
+          <admin-action target="{library!}" action="import-deezer" label="To library" parameters="{which}"
+                        confirm='{$"Copy \"{what}\" into the library&apos;s Deezer folder?\n\nIt becomes an ordinary audio:// song, for you to tidy up in {library}&apos;s library."}'/>
+        </if>
+        <admin-action target="{serviceName}" action="evict" label="Evict" parameters="{which}"
+                      confirm='{$"Delete the downloaded file of \"{what}\"?\n\nIt is downloaded again the next time it is played."}'/>
+      </if>
+      <else>
+        <admin-action target="{serviceName}" action="forget" label="Forget" danger="true" parameters="{which}"
+                      confirm='{$"Forget \"{what}\" from the search cache?\n\nThe next search that lists it adds it back."}'/>
+      </else>
+    </flex>
+  </layout>
+</sundex>

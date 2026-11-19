@@ -1,0 +1,53 @@
+<sundex version="2.0" component="admin-overview">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminOverview.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <label class="admin-heading" value="Overview"/>
+      <flex class="rich lead">
+        <word-run text="Signed in as "/>
+        <label class="rich-strong" value='{Account.Username.Value ?? ""}'/>
+        <word-run text=", "/>
+        <if condition="{Account.IsOwner}">
+          <word-run text="the owner: you can change everything."/>
+        </if>
+        <else-if condition="{Account.Permissions.Value.Count > 0}">
+          <word-run text="an admin. You can change what "/>
+          <each items="{permissions.Value}" as="permission">
+            <if condition="{!permission.First}">
+              <label class="run-word" value=", "/>
+            </if>
+            <label class="mono-chalk mono-xs" value="{permission.Name}"/>
+          </each>
+          <word-run text=" covers, and look at everything else."/>
+        </else-if>
+        <else>
+          <word-run text="an admin who can look. Ask the owner for what you need to change."/>
+        </else>
+      </flex>
+      <if condition='{Fleet.Error.Value != ""}'>
+        <label class="note note-failed spaced" value="{Fleet.Error.Value}"/>
+      </if>
+      <grid class="service-grid" columns="{columns.Value}">
+        <each items="{cards.Value}" as="service" key="{service.Name}">
+          <button class="service-card" on.click='{() => Router.Goto($"/admin/service?name={Url.Escape(service.Name)}")}'>
+            <flex class="service-card-head">
+              <panel class="dot" class.down="{!service.Up}"/>
+              <label class="service-card-name" value="{service.Name}"/>
+              <label class="mono-small service-permission" class.tone-primary="{service.Permission != null &amp;&amp; Account.Can(service.Permission)}"
+                     value='{service.Permission ?? ""}'/>
+            </flex>
+            <if condition="{service.Up}">
+              <label class="mono-small" value='{service.Headline != "" ? service.Headline : "up"}'/>
+            </if>
+            <else>
+              <label class="small-ember" value="Not answering — {service.Error}"/>
+            </else>
+          </button>
+        </each>
+      </grid>
+    </flex>
+  </layout>
+</sundex>

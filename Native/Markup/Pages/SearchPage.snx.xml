@@ -1,0 +1,30 @@
+<sundex version="2.0" component="search-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/SearchPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="page centered">
+      <flex class="page-column">
+        <label class="h1" value='{searching.Value ? $"Searching for “{term.Value}”…" : $"{results.Value.Count} results for “{term.Value}”"}'/>
+        <if condition="{nothing.Value}">
+          <flex class="rich">
+            <word-run text="Nothing matched " body="true"/>
+            <label class="rich-strong rich-base" value="{term.Value} "/>
+            <word-run text=". Try an artist name, or paste a YouTube link." body="true"/>
+          </flex>
+        </if>
+        <else>
+          <each items="{sections}" as="section">
+            <search-section results="{results.Value}" source="{section.Source}" heading="{section.Heading}" tone="{section.Tone}"/>
+          </each>
+          <flex class="rows">
+            <each items="{Enumerable.Range(0, missing.Value)}" as="slot">
+              <row-skeleton/>
+            </each>
+          </flex>
+        </else>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

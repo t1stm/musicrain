@@ -1,0 +1,101 @@
+<sundex version="2.0" component="room-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/RoomPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="page page-rooms">
+      <gate-dialog open="{held.Value}" dismissable="false">
+        <gate-rain columns="26" released="{() => releasing.Value}"/>
+        <flex class="gate-body">
+          <label class="eyebrow gate-eyebrow tone-gold" value="held"/>
+          <label class="gate-title" value="Nothing plays until you press"/>
+          <label class="gate-text" value="The sound device isn't open, and this window loaded straight into the room. Press to try the output again and drop in wherever the room has got to."/>
+          <button class="primary gate-action" on.click="{Release}">
+            <label class="primary-text" value="Play the room"/>
+          </button>
+        </flex>
+      </gate-dialog>
+      <if condition='{roomId.Value == ""}'>
+        <flex class="rich">
+          <word-run text="No room in the link. "/>
+          <button class="run-link" on.click='{() => Router.Goto("/rooms")}'>
+            <label class="inline-link" value="Browse rooms"/>
+          </button>
+        </flex>
+      </if>
+      <else-if condition="{RoomSession.Gone.Value == roomId.Value}">
+        <flex class="room-message">
+          <label class="room-message-title" value="That room is gone."/>
+          <label class="note" value="Rooms disappear when the server restarts."/>
+          <button class="primary room-message-action" on.click='{() => Router.Goto("/rooms")}'>
+            <label class="primary-text" value="Browse rooms"/>
+          </button>
+        </flex>
+      </else-if>
+      <else-if condition="{User.Username.Value == null}">
+        <flex class="room-message">
+          <label class="room-message-title" value="Pick a chat name before you join"/>
+          <label class="note" value="Everyone in the room sees it on your messages. You can change it later."/>
+          <flex class="name-form">
+            <text-input class="field" max-length="60" bind.value="{draftName}" on.commit="{() => User.Choose(draftName.Peek)}"/>
+            <flex class="name-actions">
+              <button class="primary" disabled='{draftName.Value.Trim() == ""}' on.click="{() => User.Choose(draftName.Peek)}">
+                <label class="primary-text" value="Join {heading.Value}"/>
+              </button>
+              <button class="run-link" on.click='{() => User.Choose("")}'>
+                <label class="note link-text" value="Join without a name"/>
+              </button>
+            </flex>
+          </flex>
+        </flex>
+      </else-if>
+      <else>
+        <flex class="section">
+          <label class="eyebrow card-eyebrow" value="Now playing"/>
+          <if condition='{Current.Name.Value != ""}'>
+            <flex class="room-now">
+              <image class="room-cover" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value, Lib.Card)}"/>
+              <flex class="room-now-words">
+                <label class="room-now-name" value="{Current.Name.Value}"/>
+                <artist-link artist="{Current.Artist.Value}" tone="card"/>
+              </flex>
+            </flex>
+          </if>
+          <else>
+            <flex class="rich">
+              <word-run text="Nothing playing. Add something from "/>
+              <button class="run-link" on.click='{() => Router.Goto("/search")}'>
+                <label class="inline-link" value="search"/>
+              </button>
+              <word-run text=" — everyone in the room hears it."/>
+            </flex>
+          </else>
+        </flex>
+        <flex class="section">
+          <label class="eyebrow" value="Up next · {upNext.Value.Count}"/>
+          <if condition="{upNext.Value.Count == 0}">
+            <label class="note" value="Nothing queued after this track."/>
+          </if>
+          <else>
+            <flex class="rows">
+              <each items="{upNext.Value}" as="row" key="{row.Key}">
+                <flex class="up-row" class.ruled="{row.Offset > 0}">
+                  <label class="up-number" value="{(row.Offset + 1).ToString()}"/>
+                  <image class="up-cover" src="{Lib.CoverOrEmpty(row.Item.ThumbnailUrl, Lib.Row)}"/>
+                  <flex class="up-words">
+                    <label class="up-name" value='{row.Item.Name ?? ""}'/>
+                    <artist-link artist="{row.Item.Artist}" tone="small"/>
+                  </flex>
+                  <button class="join" on.click="{() => Queue.PlayIndex(Queue.CurrentIndex.Peek + row.Offset + 1)}">
+                    <label class="join-text" value="Play"/>
+                  </button>
+                </flex>
+              </each>
+            </flex>
+          </else>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

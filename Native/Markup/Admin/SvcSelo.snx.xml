@@ -1,0 +1,55 @@
+<sundex version="2.0" component="svc-selo">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcSelo.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <if condition="{rooms.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="6">
+          <td class="th"><label class="eyebrow" value="Room"/></td>
+          <td class="th"><label class="eyebrow" value="Listeners"/></td>
+          <td class="th"><label class="eyebrow" value="Playing"/></td>
+          <td class="th"><label class="eyebrow" value="Queue"/></td>
+          <td class="th"><label class="eyebrow" value="Position"/></td>
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <each items="{rooms.Value}" as="room" key='{room.Text("roomId") ?? ""}'>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{room.Text("name") ?? ""}'/></td>
+            <td class="cell" wraps="true">
+              <if condition='{room.Items("users").Count == 0}'>
+                <label class="cell-text" value="—"/>
+              </if>
+              <else>
+                <flex class="actions">
+                  <each items='{room.Items("users")}' as="user">
+                    <admin-action target="{serviceName}" action="kick" label='{$"{user.Text("username") ?? "anonymous"} ✕"}'
+                                  parameters='{new[] { AdminModel.Pair("room", room.Text("roomId")), AdminModel.Pair("user", user.Text("id")) }}'
+                                  confirm='{$"Remove {user.Text("username") ?? "this anonymous listener"} from \"{room.Text("name")}\"?"}'/>
+                  </each>
+                </flex>
+              </else>
+            </td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value="{Playing(room)}"/></td>
+            <td class="cell"><label class="cell-mono" value="{Queued(room)}"/></td>
+            <td class="cell"><label class="cell-mono" value="{Position(room)}"/></td>
+            <td class="cell cell-actions">
+              <admin-action target="{serviceName}" action="close-room" label="Close room" danger="true" parameters='{new[] { AdminModel.Pair("room", room.Text("roomId")) }}'
+                            confirm='{$"Close \"{room.Text("name")}\" and disconnect its {room.Items("users").Count} listener(s)?"}'/>
+            </td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

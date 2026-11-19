@@ -1,0 +1,20 @@
+<sundex version="2.0" component="playlist-card">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="playlist" type="Musicrain.Logic.PlaylistSummary"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/PlaylistCard.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <button class="playlist-card" on.click='{() => Router.Goto($"/playlist?id={card.Id}")}'>
+      <panel class="card-rail" class.public='{card.Visibility == "public"}' class.friends='{card.Visibility == "friends"}'/>
+      <flex class="card-body">
+        <image class="card-cover" src="{Lib.CoverFor(card)}"/>
+        <label class="card-name" value="{card.Name}"/>
+        <label class="card-meta" value="{card.TrackCount} · {Lib.TimeString(Lib.SpanSeconds(card.Duration))}"/>
+      </flex>
+    </button>
+  </layout>
+</sundex>

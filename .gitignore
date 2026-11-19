@@ -11,3 +11,13 @@
 # Plans, findings and audits stay local. Only READMEs are documentation.
 *.md
 !README.md
+
+# Build output of the native client and the BASS redistributable.
+bin/
+obj/
+
+# UseLocalSundex.sh keeps the files it switched to Sundex sources here.
+.sundex-local/
+
+# Rider's per-user settings.
+*.DotSettings.user

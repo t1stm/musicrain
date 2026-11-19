@@ -1,0 +1,28 @@
+<sundex version="2.0" component="synced-lyrics">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="words" type="Musicrain.Logic.Lyrics"/>
+    <prop name="phone" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/SyncedLyrics.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex ref="list" class="lyrics-list">
+      <panel class="lyrics-pad" height="{half.Value}"/>
+      <each items="{words.Lines}" as="line" index="index">
+        <if condition="{string.IsNullOrWhiteSpace(line.Text)}">
+          <panel class="lyrics-blank"/>
+        </if>
+        <else>
+          <button ref="rows[index.Value]" class="lyric" class.active="{active.Value == index.Value}" class.past="{active.Value > index.Value}"
+                  on.click="{() => SeekTo(line)}">
+            <label class="lyric-text" class.phone="{phone}" class.active="{active.Value == index.Value}" value="{line.Text}"/>
+          </button>
+        </else>
+      </each>
+      <panel class="lyrics-pad" height="{half.Value}"/>
+    </flex>
+  </layout>
+</sundex>

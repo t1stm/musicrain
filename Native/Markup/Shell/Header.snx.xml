@@ -1,0 +1,42 @@
+<sundex version="2.0" component="site-header">
+  <style language="sundex" src="Markup/Shell/Header.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/Header.snx.csx" imports="[Musicrain.Core, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="header">
+      <flex class="left">
+        <button class="brand" on.click="{() => Router.Goto(&quot;/&quot;)}">
+          <flex class="wordmark">
+            <label class="word-music" value="music"/>
+            <label class="word-rain" value="rain"/>
+          </flex>
+          <label class="cloud" font="Heroicons" value="{Hero.CloudSolid}"/>
+          <label class="beaker" font="Heroicons" value="{Hero.BeakerMicro}"/>
+        </button>
+        <button class="door door-gold" class.active-gold='{Router.Path.StartsWith("/browse")}' on.click='{() => Router.Goto("/browse")}'>
+          <label class="door-icon door-icon-gold" class.lit-gold='{Router.Path.StartsWith("/browse")}' font="Heroicons" value="{Hero.FolderOpen}"/>
+        </button>
+        <button class="door door-primary" class.active='{Router.Path.StartsWith("/playlist")}' on.click='{() => Router.Goto("/playlists")}'>
+          <label class="door-icon door-icon-primary" class.lit-primary='{Router.Path.StartsWith("/playlist")}' font="Heroicons" value="{Hero.RectangleStack}"/>
+        </button>
+      </flex>
+      <flex class="search">
+        <text-input class="field search-field" placeholder="Search" bind.value="{search}" on.commit="{Submit}"/>
+        <button class="search-button" on.click="{Submit}">
+          <label class="search-icon" font="Heroicons" value="{Hero.MagnifyingGlass}"/>
+        </button>
+      </flex>
+      <flex class="right">
+        <if condition="{Account.IsStaff}">
+          <button class="door door-primary" class.active='{Router.Path.StartsWith("/admin")}' on.click='{() => Router.Goto("/admin")}'>
+            <label class="door-icon door-icon-primary" class.lit-primary='{Router.Path.StartsWith("/admin")}' font="Heroicons" value="{Hero.ShieldCheck}"/>
+          </button>
+        </if>
+        <button class="avatar" on.click="{() => Router.Goto(&quot;/settings&quot;)}">
+          <label class="avatar-icon" font="Heroicons" value="{Hero.User}"/>
+        </button>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

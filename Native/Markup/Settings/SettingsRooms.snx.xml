@@ -1,0 +1,41 @@
+<sundex version="2.0" component="settings-rooms">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsRooms.snx.csx" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="category">
+      <label class="h1" value="Rooms"/>
+      <flex class="block block-first block-12">
+        <section-head text="Chat name"/>
+        <flex class="name-row">
+          <text-input class="field name-field" placeholder="Anonymous" max-length="60" bind.value="{draft}" on.commit="{Save}"/>
+          <button class="primary" disabled='{draft.Value.Trim() == (User.Username.Value ?? "")}' on.click="{Save}">
+            <label class="primary-text" value="Save chat name"/>
+          </button>
+        </flex>
+        <label class="note" value='{(saved.Value ? "Chat name saved. " : "") + "Everyone in a room sees it on your messages." + (RoomSession.InRoom ? " Renaming reconnects you. The room sees you leave and come back." : "")}'/>
+        <sync-toggle key="chatName"/>
+      </flex>
+      <flex class="block block-12">
+        <section-head text="Output delay"/>
+        <label class="note narrow" value="Bluetooth headphones and speakers play late, and the app cannot always tell. If you hear the room behind everyone else, raise this."/>
+        <flex class="latency">
+          <button class="step" on.click="{() => AudioState.LatencyMs -= 10}">
+            <label class="icon-glyph" value="{Hero.MinusMicro}"/>
+          </button>
+          <text-input class="field latency-field" bind.value="{latency}" on.commit="{CommitLatency}" on.blur="{CommitLatency}"/>
+          <label class="mono-text" value="ms"/>
+          <button class="step" on.click="{() => AudioState.LatencyMs += 10}">
+            <label class="icon-glyph" value="{Hero.PlusMicro}"/>
+          </button>
+        </flex>
+        <label class="mono-note wraps" value='{AudioState.MeasuredMs.Value > 0 ? $"BASS measures {AudioState.MeasuredMs.Value} ms. With this, {AudioState.MeasuredMs.Value + AudioState.LatencyMs} ms in all." : "BASS has not measured this device yet. It does once something plays."}'/>
+        <flex class="sync">
+          <label class="sync-icon" value="{Hero.DevicePhoneMobileMicro}"/>
+          <label class="sync-text" value="Kept on this device"/>
+        </flex>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

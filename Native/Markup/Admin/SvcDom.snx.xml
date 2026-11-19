@@ -1,0 +1,75 @@
+<sundex version="2.0" component="svc-dom">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcDom.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <if condition='{snapshot.Flag("adminKeyOutstanding")}'>
+        <label class="small-note tone-gold below" value="An administrator key is waiting to be claimed."/>
+      </if>
+      <label class="eyebrow table-head" value="Accounts"/>
+      <table class="boxed table" columns="7">
+        <td class="th"><label class="eyebrow" value="Username"/></td>
+        <td class="th"><label class="eyebrow" value="Role"/></td>
+        <td class="th"><label class="eyebrow" value="Created"/></td>
+        <td class="th"><label class="eyebrow" value="Sessions"/></td>
+        <td class="th"><label class="eyebrow" value="Friends"/></td>
+        <td class="th"><label class="eyebrow" value="Playlists"/></td>
+        <td class="th"><label class="eyebrow" value=""/></td>
+        <each items="{users.Value}" as="user" key='{user.Text("username") ?? ""}'>
+          <td class="cell"><label class="cell-text" value='{user.Text("username") ?? ""}'/></td>
+          <td class="cell"><label class="cell-text fog" value='{user.Text("role") ?? "—"}'/></td>
+          <td class="cell"><label class="cell-text" value='{AdminModel.Stamped(user.Text("createdUtc"))}'/></td>
+          <td class="cell"><label class="cell-mono" value='{user.Count("activeTokens")}'/></td>
+          <td class="cell"><label class="cell-mono" value='{user.Count("friends")}'/></td>
+          <td class="cell"><label class="cell-mono" value='{user.Count("playlists")}'/></td>
+          <td class="cell cell-actions">
+            <dom-user-actions name="{serviceName}" user="{user}" note="{staffNote}"/>
+          </td>
+        </each>
+      </table>
+      <label class="eyebrow table-head spaced" value="Playlists"/>
+      <if condition="{playlists.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </if>
+      <else>
+        <table class="boxed table" columns="8">
+          <td class="th"><label class="eyebrow" value="Name"/></td>
+          <td class="th"><label class="eyebrow" value="Owner"/></td>
+          <td class="th"><label class="eyebrow" value="Tracks"/></td>
+          <td class="th"><label class="eyebrow" value="Duration"/></td>
+          <td class="th"><label class="eyebrow" value="Visibility"/></td>
+          <td class="th"><label class="eyebrow" value="Editors"/></td>
+          <td class="th"><label class="eyebrow" value="Updated"/></td>
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <each items="{playlists.Value}" as="playlist" key='{playlist.Text("id") ?? ""}'>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{playlist.Text("name") ?? ""}'/></td>
+            <td class="cell"><label class="cell-text" value='{playlist.Text("owner") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{playlist.Count("tracks")}'/></td>
+            <td class="cell"><label class="cell-mono" value='{playlist.Text("duration") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-text" value='{playlist.Text("visibility") ?? ""}'/></td>
+            <td class="cell"><label class="cell-mono" value='{playlist.Count("collaborators")}'/></td>
+            <td class="cell"><label class="cell-text" value='{$"{Lib.Ago(playlist.Text("updatedUtc") ?? "")} ago"}'/></td>
+            <td class="cell cell-actions">
+              <admin-action target="{serviceName}" action="rename-playlist" label="Rename" parameters='{new[] { AdminModel.Pair("id", playlist.Text("id")) }}'
+                            ask='{new AdminModel.Prompt("name", $"New name for \"{playlist.Text("name")}\":", "text", playlist.Text("name") ?? "")}'/>
+              <admin-action target="{serviceName}" action="set-playlist-public" label='{playlist.Text("visibility") != "private" ? "Make private" : "Make public"}'
+                            parameters='{new[] { AdminModel.Pair("id", playlist.Text("id")), AdminModel.Pair("isPublic", playlist.Text("visibility") == "private" ? "true" : "false") }}'/>
+              <admin-action target="{serviceName}" action="delete-playlist" label="Delete" danger="true" parameters='{new[] { AdminModel.Pair("id", playlist.Text("id")) }}'
+                            confirm='{$"Delete the playlist \"{playlist.Text("name")}\" ({playlist.Text("owner")})?\n\nThis cannot be undone."}'/>
+            </td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

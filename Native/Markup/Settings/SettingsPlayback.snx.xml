@@ -1,0 +1,74 @@
+<sundex version="2.0" component="settings-playback">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsPlayback.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <flex class="category">
+      <label class="h1" value="Playback"/>
+      <flex class="block block-first">
+        <section-head text="Streaming quality"/>
+        <flex class="field-group">
+          <label class="field-label" value="Format"/>
+          <segmented class="segments" options="{codecs}" bind.value="{Quality.Codec}"/>
+        </flex>
+        <if condition='{Quality.Codec.Value == "FLAC"}'>
+          <label class="note" value="Lossless. Size follows the file."/>
+        </if>
+        <else>
+          <flex class="field-group">
+            <label class="field-label" value="Bitrate"/>
+            <flex class="bars">
+              <each items="{Quality.Bitrates}" as="kbps">
+                <tooltip class="bar-cell" text="{kbps} kbps">
+                  <button class="bar-button" on.click="{() => Quality.Bitrate.Value = kbps}">
+                    <panel class="bar" class.lit="{kbps &lt;= Quality.Bitrate.Value}" height="{BarHeight(kbps)}"/>
+                  </button>
+                </tooltip>
+              </each>
+            </flex>
+            <flex class="bar-ends">
+              <label class="bar-end" value="{Quality.Bitrates[0].ToString()}"/>
+              <label class="bar-end" value="{Quality.Bitrates[^1].ToString()}"/>
+            </flex>
+          </flex>
+          <flex class="rich">
+            <label class="mono-text chalk" value="{Quality.Bitrate.Value} kbps"/>
+            <label class="mono-text" value=" · ≈ {Math.Round(Quality.Bitrate.Value * 0.45)} MB an hour"/>
+          </flex>
+        </else>
+        <sync-toggle key="quality"/>
+      </flex>
+      <flex class="block">
+        <section-head text="Lyrics"/>
+        <switch-row label="Show lyrics in the full player" on="{LyricsState.Open}" on.changed="{on => LyricsState.Open = on}"/>
+      </flex>
+      <flex class="block">
+        <section-head text="Listening history"/>
+        <switch-row label="Record what you play" on="{!ListenHistory.Paused.Value}" on.changed="{on => ListenHistory.Paused.Value = !on}"/>
+        <label class="note pull-up" value='{Account.SignedIn ? "On every device signed in to your account." : "On this device. Sign in and what it recorded moves to your account."}'/>
+        <if condition="{confirming.Value}">
+          <flex class="confirm-box">
+            <label class="note chalk" value='{Account.SignedIn ? "Clear every play on your account, from every device? This can&apos;t be undone." : "Clear every play this device recorded? This can&apos;t be undone."}'/>
+            <flex class="form-buttons">
+              <button class="primary ember" disabled="{clearing.Value}" on.click="{Clear}">
+                <label class="primary-text" value="Clear history"/>
+              </button>
+              <button class="quiet" on.click="{() => confirming.Value = false}">
+                <label class="outline-text" value="Keep it"/>
+              </button>
+            </flex>
+          </flex>
+        </if>
+        <else>
+          <button class="quiet start" on.click="{AskToClear}">
+            <label class="danger-text" value="Clear history…"/>
+          </button>
+        </else>
+        <if condition='{cleared.Value != ""}'>
+          <label class="note" value="{cleared.Value}"/>
+        </if>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

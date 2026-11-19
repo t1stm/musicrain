@@ -1,0 +1,58 @@
+<sundex version="2.0" component="song-row">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="result" type="Musicrain.Logic.SearchResult"/>
+    <prop name="origin" type="Musicrain.Logic.Origin?" default="{null}"/>
+    <prop name="number" type="int?" default="{null}"/>
+    <!-- The track menu's copy of the row: actions shown, as the open menu shows them, and no input. -->
+    <prop name="lifted" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/SongRow.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <button ref="row" class="song-row" class.row-lifted="{lifted}" on.click="{() => Queue.PlayNow(item)}" on.right-click="{Menu}">
+      <if condition="{number != null}">
+        <label class="row-number" value="{number.ToString()}"/>
+      </if>
+      <image class="row-cover" src="{Lib.CoverOrEmpty(item.ThumbnailUrl, Lib.Row)}"/>
+      <flex class="row-words">
+        <label class="row-name" value='{item.Name ?? ""}'/>
+        <flex class="row-credit">
+          <artist-link artist="{item.Artist}"/>
+          <if condition="{item.Album != null}">
+            <label class="row-meta" value=" · "/>
+            <button class="artist-link" on.click="{OpenAlbum}">
+              <label class="artist-text link-text" value="{item.Album}"/>
+            </button>
+          </if>
+          <label class="row-meta row-phone-meta" value='{$" · {source.Name} · {duration}{(isLong ? " · long" : "")}"}'/>
+        </flex>
+      </flex>
+      <flex class="row-facts">
+        <source-badge of="{item.Id}"/>
+        <if condition="{isLong}">
+          <flex class="long-chip">
+            <label class="long-text" value="long"/>
+          </flex>
+        </if>
+        <label class="row-duration" value="{duration}"/>
+      </flex>
+      <flex class="row-actions" class.actions-shown="{lifted}">
+        <if condition="{!RoomSession.InRoom}">
+          <button class="row-play" on.click="{() => Queue.PlayNow(item)}">
+            <label class="row-play-icon" value="{Hero.Play}"/>
+            <label class="row-play-text" value="Play"/>
+          </button>
+        </if>
+        <button class="row-queue" class.room="{RoomSession.InRoom}" on.click="{() => Queue.Add(item)}">
+          <label class="row-queue-text" class.room="{RoomSession.InRoom}" value="Queue"/>
+        </button>
+        <if condition="{!lifted}">
+          <dots on.open="{Menu}"/>
+        </if>
+      </flex>
+    </button>
+  </layout>
+</sundex>

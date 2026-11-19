@@ -1,0 +1,62 @@
+<sundex version="2.0" component="player-full">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Player/PlayerFull.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="full" translate-y="{rise.Value}">
+      <if condition='{Current.Thumbnail.Value != ""}'>
+        <image class="full-cover" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value, Lib.Card)}"/>
+        <panel class="cover-shade"/>
+      </if>
+      <flex class="full-body" class.docked="{docked.Value &amp;&amp; !phone.Value}">
+        <if condition="{shape.Value == 0}">
+          <flex class="record-phone-lyrics">
+            <image class="record-sleeve" width="{cover.Value}" height="{cover.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"/>
+            <full-words centered="true"/>
+          </flex>
+          <flex class="pane-phone">
+            <lyrics-pane phone="true"/>
+          </flex>
+        </if>
+        <else-if condition="{shape.Value == 1}">
+          <flex class="record-phone">
+            <image class="record-sleeve" width="{cover.Value}" height="{cover.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"/>
+            <full-words centered="true"/>
+          </flex>
+        </else-if>
+        <else-if condition="{shape.Value == 2}">
+          <flex class="record-lyrics">
+            <flex class="record-column">
+              <image class="record-sleeve" width="{cover.Value}" height="{cover.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"/>
+              <full-words centered="true" width="{cover.Value}"/>
+            </flex>
+            <flex class="pane-column">
+              <lyrics-pane/>
+            </flex>
+          </flex>
+        </else-if>
+        <else>
+          <flex class="record">
+            <image class="record-sleeve" width="{cover.Value}" height="{cover.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"/>
+            <flex class="record-words">
+              <full-words/>
+            </flex>
+          </flex>
+        </else>
+        <flex class="full-seek">
+          <!-- The two-column shape's seek runs under both columns: sleeve, gap, and the 26rem of words. -->
+          <flex class="full-seek-inner" class.docked="{docked.Value}"
+                max-width="{shape.Value == 3 ? cover.Value + (docked.Value ? 32 : 48) + 416 : 896}">
+            <seek-bar wide="true"/>
+          </flex>
+        </flex>
+        <flex class="full-controls">
+          <player-controls size="{phone.Value ? 56 : 48}"/>
+        </flex>
+      </flex>
+      <full-rail/>
+      <buffer-gauge edge="true"/>
+    </flex>
+  </layout>
+</sundex>

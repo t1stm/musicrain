@@ -1,0 +1,13 @@
+<sundex version="2.0" component="song-skeleton">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <layout>
+    <flex class="song-card">
+      <panel class="skeleton song-art-skeleton"/>
+      <flex class="sk-words">
+        <panel class="skeleton sk-line-long"/>
+        <panel class="skeleton sk-line-short"/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

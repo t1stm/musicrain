@@ -1,0 +1,14 @@
+<sundex version="2.0" component="invite-gate">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <prop name="open" type="bool"/>
+    <event name="close"/>
+  </props>
+
+  <layout>
+    <gate-dialog open="{open}" on.close="{close}">
+      <invite-card on.close="{close}"/>
+    </gate-dialog>
+  </layout>
+</sundex>

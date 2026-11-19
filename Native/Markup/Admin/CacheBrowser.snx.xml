@@ -1,0 +1,67 @@
+<sundex version="2.0" component="cache-browser">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="target" type="string"/>
+    <prop name="table" type="string"/>
+    <prop name="filter" type="string?" default="{null}"/>
+    <prop name="filter-label" type="string" default=""/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/CacheBrowser.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <flex class="browse-bar">
+        <flex class="browse-search">
+          <text-input class="field admin-field grows" placeholder="Search names, artists, albums or IDs…" bind.value="{browse.Draft}" on.commit="{Search}"/>
+          <tooltip text="Search — again with the same words to take in rows added since">
+            <button class="admin-button" on.click="{Search}">
+              <label class="admin-button-text" value="Search"/>
+            </button>
+          </tooltip>
+        </flex>
+        <if condition="{filter != null}">
+          <admin-check on="{browse.Filtered.Value}" label="{filter_label}" on.changed="{Filter}"/>
+        </if>
+        <if condition="{browse.Page.Value != null}">
+          <flex class="pager">
+            <tooltip text="First page">
+              <button class="admin-button" disabled="{at.Value.Page &lt;= 1}" on.click="{() => GoTo(0)}"><label class="admin-button-text" value="«"/></button>
+            </tooltip>
+            <tooltip text="Previous page">
+              <button class="admin-button" disabled="{at.Value.Page &lt;= 1}"
+                      on.click='{() => GoTo((int)(browse.Page.Peek!.Number("offset") - browse.Page.Peek.Number("take")))}'><label class="admin-button-text" value="‹"/></button>
+            </tooltip>
+            <label class="small-text pager-text" value='{$"Page {at.Value.Page} of {at.Value.Pages} · rows {at.Value.From}–{at.Value.To} of {browse.Page.Value?.Count("total")}"}'/>
+            <tooltip text="Next page">
+              <button class="admin-button" disabled="{at.Value.Page >= at.Value.Pages}"
+                      on.click='{() => GoTo((int)(browse.Page.Peek!.Number("offset") + browse.Page.Peek.Number("take")))}'><label class="admin-button-text" value="›"/></button>
+            </tooltip>
+            <tooltip text="Last page">
+              <button class="admin-button" disabled="{at.Value.Page >= at.Value.Pages}" on.click="{() => GoTo(at.Peek.Last)}"><label class="admin-button-text" value="»"/></button>
+            </tooltip>
+          </flex>
+        </if>
+      </flex>
+      <if condition='{browse.Error.Value != ""}'>
+        <flex class="boxed">
+          <label class="note note-failed boxed-text" value="{browse.Error.Value}"/>
+        </flex>
+      </if>
+      <else-if condition="{browse.Page.Value == null}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Loading…"/>
+        </flex>
+      </else-if>
+      <else-if condition="{rows.Value.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing here right now."/>
+        </flex>
+      </else-if>
+      <else>
+        <slot/>
+      </else>
+    </flex>
+  </layout>
+</sundex>

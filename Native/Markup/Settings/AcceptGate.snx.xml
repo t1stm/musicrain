@@ -1,0 +1,19 @@
+<sundex version="2.0" component="accept-gate">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <prop name="code" type="string?"/>
+    <event name="accepted" type="Musicrain.Logic.AcceptAnswer"/>
+    <event name="close"/>
+    <event name="own-code"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Settings/AcceptGate.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <gate-dialog open="{open.Value}" on.close="{close}">
+      <accept-card code="{code ?? &quot;&quot;}" peek="{peek.Value}" invalid="{invalid.Value}" on.accepted="{accepted}" on.close="{close}"
+                   on.own-code="{own_code}"/>
+    </gate-dialog>
+  </layout>
+</sundex>

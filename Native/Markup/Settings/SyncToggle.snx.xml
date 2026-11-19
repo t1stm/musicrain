@@ -1,0 +1,31 @@
+<sundex version="2.0" component="sync-toggle">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <props>
+    <prop name="key" type="string"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Settings/SyncToggle.snx.csx" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <region>
+      <if condition='{Settings.SyncOf(settingKey) == "never"}'>
+        <flex class="sync">
+          <label class="sync-icon" value="{Hero.DevicePhoneMobileMicro}"/>
+          <label class="sync-text" value="Kept on this device"/>
+        </flex>
+      </if>
+      <else-if condition='{Settings.SyncOf(settingKey) == "optional" &amp;&amp; Account.SignedIn}'>
+        <flex class="sync sync-wrap">
+          <flex class="sync-side">
+            <label class="sync-icon" class.tone-primary="{!local.Value}" value="{local.Value ? Hero.DevicePhoneMobileMicro : Hero.CloudMicro}"/>
+            <label class="sync-text" value='{local.Value ? "Kept on this device" : "Synced to your account"}'/>
+          </flex>
+          <button class="sync-switch" on.click="{() => Settings.SetDeviceOnly(settingKey, !local.Peek)}">
+            <label class="sync-link" value='{local.Value ? "Sync it again" : "Keep on this device only"}'/>
+          </button>
+        </flex>
+      </else-if>
+    </region>
+  </layout>
+</sundex>

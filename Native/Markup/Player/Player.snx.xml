@@ -1,0 +1,27 @@
+<sundex version="2.0" component="player">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Player/Player.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="player-layer">
+      <if condition="{viewport.Micro.Value}">
+        <player-micro/>
+      </if>
+      <else-if condition="{player.Full.Value}">
+        <player-full/>
+      </else-if>
+      <else-if condition="{!viewport.Small.Value}">
+        <player-phone-bar/>
+      </else-if>
+      <else>
+        <player-bar/>
+      </else>
+      <if condition="{player.QualityOpen.Value}">
+        <portal>
+          <quality-menu/>
+        </portal>
+      </if>
+    </flex>
+  </layout>
+</sundex>

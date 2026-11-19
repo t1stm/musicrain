@@ -1,0 +1,146 @@
+<sundex version="2.0" component="playlist-body">
+  <style language="sundex" src="Markup/Pages/Playlist.snx.ss"/>
+
+  <props>
+    <prop name="model" type="Musicrain.Markup.PlaylistModel"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Pages/PlaylistBody.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex ref="page" class="page page-flush" after-layout="{NearEnd}">
+      <gate-dialog open="{playlistPage.ChoosingCover.Value}" wide="true" on.close="{() => playlistPage.ChoosingCover.Value = false}">
+        <cover-picker on.picked="{playlistPage.ChooseCover}" on.cancel="{() => playlistPage.ChoosingCover.Value = false}"/>
+      </gate-dialog>
+      <if condition="{playlistPage.Missing.Value}">
+        <flex class="pick-hint">
+          <label class="eyebrow tone-primary" value="Playlist"/>
+          <label class="h1 hint-title" value="Not here"/>
+          <flex class="rich hint-text">
+            <word-run text="This playlist is private, or it is gone. " body="true"/>
+            <button class="run-link" on.click='{() => Router.Goto("/playlists")}'>
+              <label class="inline-link rich-base" value="Back to playlists"/>
+            </button>
+            <word-run text="." body="true"/>
+          </flex>
+        </flex>
+      </if>
+      <else-if condition="{playlistPage.Playlist.Value != null}">
+        <flex class="hero">
+          <image class="hero-cover" src="{Lib.CoverFor(playlistPage.Playlist.Value!)}"/>
+          <panel class="hero-shade"/>
+          <flex class="hero-body">
+            <flex class="owner-line">
+              <label class="eyebrow" value='{playlistPage.Mine.Value ? "Your playlist" : $"{playlistPage.Playlist.Value!.Owner}’s playlist"}'/>
+              <if condition="{playlistPage.CanEdit.Value &amp;&amp; !playlistPage.Mine.Value}">
+                <label class="eyebrow tone-primary" value=" · you can edit"/>
+              </if>
+            </flex>
+            <if condition="{playlistPage.Renaming.Value}">
+              <flex class="rename">
+                <text-input class="field rename-field" max-length="80" bind.value="{playlistPage.DraftName}" on.commit="{playlistPage.SubmitRename}"/>
+                <button class="primary" on.click="{playlistPage.SubmitRename}">
+                  <label class="primary-text" value="Save"/>
+                </button>
+              </flex>
+            </if>
+            <else>
+              <label class="hero-title" value="{playlistPage.Playlist.Value!.Name}"/>
+            </else>
+            <label class="eyebrow relaxed facts" value="{playlistPage.Facts()}"/>
+            <flex class="hero-actions">
+              <button class="primary hero-button" disabled="{playlistPage.Tracks.Value.Count == 0}" on.click="{playlistPage.PlayAll}">
+                <label class="primary-text" value="Play all"/>
+              </button>
+              <button class="quiet hero-button" disabled="{playlistPage.Tracks.Value.Count == 0}" on.click="{playlistPage.QueueAll}">
+                <label class="outline-text" value="Queue all"/>
+              </button>
+              <if condition="{playlistPage.Mine.Value}">
+                <button class="quiet hero-button" on.click="{playlistPage.ToggleRename}">
+                  <label class="outline-text" value='{playlistPage.Renaming.Value ? "Cancel" : "Edit"}'/>
+                </button>
+                <button class="quiet hero-button" on.click="{() => playlistPage.Sharing.Value = !playlistPage.Sharing.Peek}">
+                  <label class="outline-text" value="Share"/>
+                </button>
+                <button class="quiet hero-button" on.click="{() => playlistPage.ChoosingCover.Value = true}">
+                  <label class="outline-text" value='{playlistPage.Playlist.Value!.CoverUrl != null ? "Change cover" : "Add cover"}'/>
+                </button>
+                <if condition="{playlistPage.ConfirmingDelete.Value}">
+                  <flex class="confirm">
+                    <label class="note" value="Delete {playlistPage.Playlist.Peek?.Name}?"/>
+                    <button class="danger" on.click="{playlistPage.Delete}">
+                      <label class="danger-text" value="Delete"/>
+                    </button>
+                    <button class="quiet hero-button" on.click="{() => playlistPage.ConfirmingDelete.Value = false}">
+                      <label class="outline-text" value="Keep"/>
+                    </button>
+                  </flex>
+                </if>
+                <else>
+                  <button class="quiet hero-button" on.click="{() => playlistPage.ConfirmingDelete.Value = true}">
+                    <label class="quiet-text" value="Delete playlist"/>
+                  </button>
+                </else>
+              </if>
+            </flex>
+          </flex>
+        </flex>
+        <if condition="{playlistPage.Mine.Value &amp;&amp; playlistPage.Sharing.Value}">
+          <flex class="share">
+            <section-head text="Who can see it"/>
+            <select-field options="{PlaylistModel.Visibilities}" value='{playlistPage.Playlist.Value?.Visibility ?? "private"}' on.picked="{playlistPage.SetVisibility}"/>
+            <label class="note" value="{playlistPage.VisibilityNote()}"/>
+            <flex class="share-gap">
+              <section-head text="Who can edit"/>
+            </flex>
+            <if condition="{Friends.Loaded &amp;&amp; Friends.List.Value.Count == 0}">
+              <flex class="rich">
+                <word-run text="Add friends first, then share this playlist with them. "/>
+                <button class="run-link" on.click='{() => Router.Goto("/settings/friends")}'>
+                  <label class="inline-link" value="Add friends"/>
+                </button>
+              </flex>
+            </if>
+            <else>
+              <flex class="rows">
+                <each items="{Friends.List.Value}" as="name" key="{name}">
+                  <button class="editor-row" on.click="{() => playlistPage.SetEditor(name, !Untrack(() => playlistPage.IsEditor(name)))}">
+                    <flex class="initial">
+                      <label class="initial-text" value="{name[..1]}"/>
+                    </flex>
+                    <label class="editor-name" value="{name}"/>
+                    <switch value="{playlistPage.IsEditor(name)}" pointer-events="none"/>
+                  </button>
+                </each>
+              </flex>
+              <label class="note" value="They can add, remove and reorder tracks. Only you can rename, share or delete this playlist."/>
+            </else>
+          </flex>
+        </if>
+        <if condition="{playlistPage.Stale.Value}">
+          <label class="note inset tone-primary" value="Someone else changed this playlist while you were editing. This is the latest."/>
+        </if>
+        <if condition='{PlaylistStore.Error.Value != ""}'>
+          <label class="note note-failed inset" value="{PlaylistStore.Error.Value}"/>
+        </if>
+        <flex class="rows rows-inset">
+          <if condition="{playlistPage.Tracks.Value.Count == 0}">
+            <label class="prose empty-list" value="Nothing in this playlist yet. Add tracks from search or the library."/>
+          </if>
+          <else>
+            <reorder-list class="tracks" reorderable="{playlistPage.CanEdit.Value}" on.move="{playlistPage.Move}">
+              <each items="{playlistPage.Rows.Value}" as="row" key="{row.Key}">
+                <playlist-row model="{playlistPage}" row="{row}" on.menu="{anchor => Menu(row, anchor)}"/>
+              </each>
+            </reorder-list>
+            <if condition="{playlistPage.Shown.Value &lt; playlistPage.Tracks.Value.Count}">
+              <button class="more" on.click="{() => playlistPage.Shown.Value += Lib.Step}">
+                <label class="eyebrow" value="Show more · {playlistPage.Tracks.Value.Count - playlistPage.Shown.Value} left"/>
+              </button>
+            </if>
+          </else>
+        </flex>
+      </else-if>
+    </flex>
+  </layout>
+</sundex>

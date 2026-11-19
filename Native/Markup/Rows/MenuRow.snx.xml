@@ -1,0 +1,20 @@
+<sundex version="2.0" component="menu-row">
+  <style language="sundex" src="Markup/Rows/Menu.snx.ss"/>
+
+  <props>
+    <prop name="icon" type="string"/>
+    <prop name="text" type="string"/>
+    <prop name="accent" type="bool" default="false"/>
+    <prop name="disabled" type="bool" default="false"/>
+    <prop name="ruled" type="bool" default="true"/>
+    <event name="pick"/>
+  </props>
+
+  <layout>
+    <button class="menu-row" class.ruled="{ruled}" disabled="{disabled}" on.click="{pick}">
+      <label class="menu-icon" class.accent="{accent}" value="{icon}"/>
+      <label class="menu-text" value="{text}"/>
+      <slot name="trailing"/>
+    </button>
+  </layout>
+</sundex>

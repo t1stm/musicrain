@@ -1,0 +1,33 @@
+<sundex version="2.0" component="skip-notice">
+  <style language="sundex" src="Markup/Shell/Shell.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/SkipNotice.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <gate-dialog open="{count.Value > 0}" on.close="{Skipped.Dismiss}">
+      <gate-rain columns="26" dry="{Dry}"/>
+      <flex class="gate-body">
+        <label class="eyebrow gate-eyebrow skip-eyebrow" value='{mode.Value == "room" ? "missed" : mode.Value == "stopped" ? "stopped" : "skipped"}'/>
+        <label class="gate-title" value="{Title()}"/>
+        <label class="gate-text" value="{Body()}"/>
+        <flex class="skip-list">
+          <each items="{rows.Value}" as="row" key="{row.Skip.Track.Id}">
+            <flex class="skip-row" class.ruled="{!row.First}">
+              <image class="skip-cover" src="{Lib.CoverOrEmpty(row.Skip.Track.ThumbnailUrl, Lib.Row)}"/>
+              <flex class="skip-words">
+                <label class="skip-name" value="{row.Skip.Track.Name ?? &quot;&quot;}"/>
+                <label class="skip-credit" value="{row.Skip.Track.Artist}{(row.Skip.Track.Album != null ? $&quot; · {row.Skip.Track.Album}&quot; : &quot;&quot;)} · {Lib.SourceOf(row.Skip.Track.Id).Name}"/>
+              </flex>
+              <flex class="skip-reason">
+                <label class="skip-reason-text" value="{row.Skip.Reason}"/>
+              </flex>
+            </flex>
+          </each>
+        </flex>
+        <button class="primary gate-action" on.click="{Done}">
+          <label class="primary-text" value='{mode.Value == "stopped" ? "Try again" : "Keep listening"}'/>
+        </button>
+      </flex>
+    </gate-dialog>
+  </layout>
+</sundex>

@@ -1,0 +1,139 @@
+<sundex version="2.0" component="svc-library">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcLibrary.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <gate-dialog open="{library.Confirming.Value}" on.close="{() => library.Confirming.Value = false}">
+        <ask-card message="{library.ConfirmMessage()}" confirm-label="Apply" danger="true" on.answer="{_ => library.SaveBatch()}"
+                  on.cancel="{() => library.Confirming.Value = false}"/>
+      </gate-dialog>
+      <admin-cards cards="{cards.Value}"/>
+      <flex class="rich below-small">
+        <label class="note" value="Storage: "/>
+        <label class="mono-chalk mono-xs" value='{snapshot.Text("storage") ?? ""}'/>
+      </flex>
+      <flex class="admin-bar below-large">
+        <if condition='{snapshot.Flag("scanning")}'>
+          <label class="small-text tone-gold" value="Scanning the library…"/>
+        </if>
+        <else>
+          <admin-action target="{serviceName}" action="rescan" label="Rescan library"/>
+        </else>
+        <label class="small-text" value="Picks up files added to storage since the pod started."/>
+      </flex>
+      <flex class="browse-bar">
+        <flex class="browse-search">
+          <text-input class="field admin-field grows" placeholder="Search title, artist, album or ID…" bind.value="{library.Query}" on.commit="{library.Load}"/>
+          <button class="admin-button" on.click="{library.Load}">
+            <label class="admin-button-text" value="Search"/>
+          </button>
+        </flex>
+        <button class="admin-button" disabled="{library.Rows.Value is not { Count: > 0 }}" on.click="{library.PickAll}">
+          <label class="admin-button-text" value='{library.All.Value ? "Select none" : "Select all"}'/>
+        </button>
+        <if condition="{count.Value > 0}">
+          <tooltip text='{library.Reason() ?? ""}'>
+            <button class="admin-button" disabled='{!library.Allowed.Value || library.Progress.Value != ""}' on.click="{library.OpenBatch}">
+              <label class="admin-button-text" value="Edit {count.Value} selected"/>
+            </button>
+          </tooltip>
+          <tooltip text='{library.Reason() ?? ""}'>
+            <button class="admin-button" disabled='{!library.Allowed.Value || library.Progress.Value != ""}' on.click="{library.RefreshCovers}">
+              <label class="admin-button-text" value='{$"Re-read {count.Value} cover{(count.Value == 1 ? "" : "s")}"}'/>
+            </button>
+          </tooltip>
+        </if>
+        <label class="small-text" value='{$"{(count.Value > 0 ? $"{count.Value} of " : "")}{library.Rows.Value?.Count ?? 0} row(s), 200 max"}'/>
+        <if condition='{library.Progress.Value != ""}'>
+          <label class="small-text tone-gold" value="{library.Progress.Value}"/>
+        </if>
+      </flex>
+      <if condition="{library.Note.Value != null}">
+        <label class="note below-small" class.note-failed="{library.Note.Value!.Value.Failed}" value="{library.Note.Value!.Value.Text}"/>
+      </if>
+      <if condition="{library.Batch.Value != null}">
+        <flex class="batch">
+          <flex class="rich below-small">
+            <label class="small-note chalk strong" value='{$"Editing {count.Value} song{(count.Value == 1 ? "" : "s")} "}'/>
+            <word-run text="A field left as it is stays as it is on every song. {Lib.Mixed} means they don't agree yet."/>
+          </flex>
+          <song-fields titles="{library.DraftTitles}" artists="{library.DraftArtists}" album="{library.DraftAlbum}" album-hint="Empty clears it on every selected song."
+                       mixed-titles="{library.Batch.Value?.Titles == Lib.Mixed}" mixed-artists="{library.Batch.Value?.Artists == Lib.Mixed}"
+                       mixed-album="{library.Batch.Value?.Album == Lib.Mixed}"/>
+          <flex class="batch-buttons">
+            <button class="admin-button" disabled='{library.Progress.Value != ""}' on.click="{library.AskBatch}">
+              <label class="admin-button-text" value="Apply to {count.Value}"/>
+            </button>
+            <button class="admin-button" on.click="{() => library.Batch.Value = null}">
+              <label class="admin-button-text" value="Cancel"/>
+            </button>
+          </flex>
+        </flex>
+      </if>
+      <if condition='{library.LoadError.Value != ""}'>
+        <flex class="boxed">
+          <label class="note note-failed boxed-text" value="{library.LoadError.Value}"/>
+        </flex>
+      </if>
+      <else-if condition="{library.Rows.Value == null}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Loading…"/>
+        </flex>
+      </else-if>
+      <else-if condition="{library.Rows.Value!.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing matches."/>
+        </flex>
+      </else-if>
+      <else>
+        <table class="boxed table" columns="6">
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <td class="th"><label class="eyebrow" value="Artist"/></td>
+          <td class="th"><label class="eyebrow" value="Title"/></td>
+          <td class="th"><label class="eyebrow" value="Album"/></td>
+          <td class="th"><label class="eyebrow" value="Length"/></td>
+          <td class="th"><label class="eyebrow" value=""/></td>
+          <each items="{library.Rows.Value!}" as="song" key='{song.Text("id") ?? ""}'>
+            <td class="cell">
+              <admin-check on='{library.Picked.Value.Contains(song.Text("id") ?? "")}' on.changed='{on => library.Pick(song.Text("id") ?? "", on)}'/>
+            </td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{song.Strings("artists").FirstOrDefault() ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{song.Strings("titles").FirstOrDefault() ?? "—"}'/></td>
+            <td class="cell" wraps="true"><label class="cell-text wrapping" value='{song.Text("album") ?? "—"}'/></td>
+            <td class="cell"><label class="cell-mono" value='{Lib.Clock(song.Text("duration"))}'/></td>
+            <td class="cell cell-actions">
+              <button class="admin-button" on.click="{() => library.Edit(song)}">
+                <label class="admin-button-text" value="Edit"/>
+              </button>
+            </td>
+            <if condition='{library.Editing.Value == song.Text("id")}'>
+              <td class="cell" span="true">
+                <flex class="single-edit">
+                  <song-fields titles="{library.SingleTitles}" artists="{library.SingleArtists}" album="{library.SingleAlbum}" album-hint="Empty clears it."/>
+                  <flex class="batch-buttons">
+                    <tooltip text='{library.Reason() ?? ""}'>
+                      <button class="admin-button" disabled="{!library.Allowed.Value}" on.click="{() => library.SaveSingle(song)}">
+                        <label class="admin-button-text" value="Save"/>
+                      </button>
+                    </tooltip>
+                    <button class="admin-button" on.click="{() => library.Editing.Value = null}">
+                      <label class="admin-button-text" value="Cancel"/>
+                    </button>
+                    <label class="cell-mono wrapping grows" value='{$"{song.Text("id")} · {song.Text("location") ?? ""}"}'/>
+                  </flex>
+                </flex>
+              </td>
+            </if>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,108 @@
+<sundex version="2.0" component="settings-account">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsAccount.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="category">
+      <label class="h1" value="Account"/>
+      <if condition="{!Account.SignedIn}">
+        <flex class="sign-in">
+          <if condition="{deleted.Value}">
+            <label class="note" value="Your account and its playlists are deleted."/>
+          </if>
+          <label class="note" value="Signed out. Your settings are saved on this device. Sign in to keep playlists and use your settings on your other devices."/>
+          <flex class="form">
+            <text-input class="field field-full settings-field" placeholder="Username" max-length="32" bind.value="{accountName}" on.commit="{() => SignIn(false)}"/>
+            <text-input class="field field-full settings-field" placeholder="Password" password="true" max-length="256" bind.value="{accountPassword}"
+                        on.commit="{() => SignIn(false)}"/>
+            <if condition='{Account.Error.Value != ""}'>
+              <label class="note note-failed" value="{Account.Error.Value}"/>
+            </if>
+            <flex class="form-buttons">
+              <button class="primary grows" disabled="{Account.Busy.Value}" on.click="{() => SignIn(false)}">
+                <label class="primary-text" value='{Account.Busy.Value ? "Working…" : "Sign in"}'/>
+              </button>
+              <button class="quiet grows" disabled="{Account.Busy.Value}" on.click="{() => SignIn(true)}">
+                <label class="quiet-text" value="Create an account"/>
+              </button>
+            </flex>
+          </flex>
+        </flex>
+      </if>
+      <else>
+        <flex class="signed-in">
+          <flex class="rich">
+            <label class="note chalk" value="Signed in as "/>
+            <label class="rich-strong" value='{Account.Username.Value ?? ""}'/>
+          </flex>
+          <button class="run-link" on.click='{() => Router.Goto("/playlists")}'>
+            <label class="inline-link" value="Your playlists"/>
+          </button>
+          <flex class="form-buttons">
+            <button class="quiet" on.click="{() => Async.Run(Account.SignOut)}">
+              <label class="quiet-text" value="Sign out"/>
+            </button>
+            <button class="quiet" disabled="{Account.Busy.Value}" on.click="{Everywhere}">
+              <label class="quiet-text" value="Sign out everywhere else"/>
+            </button>
+          </flex>
+          <if condition='{Note("everywhere") != null}'>
+            <label class="note" class.note-failed='{Note("everywhere")!.Value.Failed}' value='{Note("everywhere")!.Value.Text}'/>
+          </if>
+        </flex>
+        <flex class="block block-rows">
+          <section-head text="Change your account"/>
+          <details class="row-details">
+            <button class="details-summary">
+              <label class="note chalk" value="Username"/>
+              <label class="mono-note" value='{Account.Username.Value ?? ""}'/>
+            </button>
+            <flex class="form details-body">
+              <text-input class="field field-full settings-field" placeholder="New username" max-length="32" bind.value="{newName}"/>
+              <text-input class="field field-full settings-field" placeholder="Your password" password="true" max-length="256" bind.value="{renamePassword}"/>
+              <if condition='{Note("rename") != null}'>
+                <label class="note" class.note-failed='{Note("rename")!.Value.Failed}' value='{Note("rename")!.Value.Text}'/>
+              </if>
+              <button class="primary start" disabled="{Account.Busy.Value}" on.click="{Rename}">
+                <label class="primary-text" value="Change username"/>
+              </button>
+            </flex>
+          </details>
+          <details class="row-details">
+            <button class="details-summary">
+              <label class="note chalk" value="Password"/>
+            </button>
+            <flex class="form details-body">
+              <text-input class="field field-full settings-field" placeholder="Current password" password="true" max-length="256" bind.value="{currentPassword}"/>
+              <text-input class="field field-full settings-field" placeholder="New password, at least 8 characters" password="true" max-length="256"
+                          bind.value="{nextPassword}"/>
+              <label class="note" value="Changing it signs out your other devices."/>
+              <if condition='{Note("password") != null}'>
+                <label class="note" class.note-failed='{Note("password")!.Value.Failed}' value='{Note("password")!.Value.Text}'/>
+              </if>
+              <button class="primary start" disabled="{Account.Busy.Value}" on.click="{ChangePassword}">
+                <label class="primary-text" value="Change password"/>
+              </button>
+            </flex>
+          </details>
+          <details class="row-details">
+            <button class="details-summary">
+              <label class="note tone-ember" value="Delete account"/>
+            </button>
+            <flex class="form details-body">
+              <label class="note" value="Deletes your account, every playlist you made and your listening history. This can't be undone."/>
+              <text-input class="field field-full settings-field" placeholder="Your password" password="true" max-length="256" bind.value="{deletePassword}"/>
+              <if condition='{Note("delete") != null}'>
+                <label class="note" class.note-failed='{Note("delete")!.Value.Failed}' value='{Note("delete")!.Value.Text}'/>
+              </if>
+              <button class="primary ember start" disabled='{Account.Busy.Value || deletePassword.Value == ""}' on.click="{Delete}">
+                <label class="primary-text" value="Delete account"/>
+              </button>
+            </flex>
+          </details>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

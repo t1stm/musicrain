@@ -1,0 +1,137 @@
+<sundex version="2.0" component="admin-staff">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminStaff.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <label class="admin-heading" value="Staff"/>
+      <if condition="{!Account.IsOwner}">
+        <label class="note lead" value="Only the owner manages staff."/>
+      </if>
+      <else>
+        <label class="note lead narrow" value="Admins can see everything in the panel. What they can change is what you light here."/>
+        <if condition='{failure.Value != ""}'>
+          <flex class="spaced admin-bar">
+            <label class="note note-failed" value="{failure.Value}"/>
+            <button class="quiet" on.click="{Load}">
+              <label class="outline-text" value="Try again"/>
+            </button>
+          </flex>
+        </if>
+        <else-if condition="{list.Value == null}">
+          <flex class="checking spaced">
+            <panel class="skeleton sk-line"/>
+            <panel class="skeleton sk-pads"/>
+            <panel class="skeleton sk-pads"/>
+          </flex>
+        </else-if>
+        <else>
+          <if condition="{list.Value!.KeyWaiting}">
+            <flex class="key-waiting">
+              <label class="key-icon" value="{Hero.KeyMicro}"/>
+              <flex class="rich grows">
+                <word-run text="An unused administrator key is waiting. Whoever enters it joins the staff as an admin who can only look. To void it, delete "/>
+                <label class="mono-chalk mono-xs" value="/data/admin.key "/>
+                <word-run text="on the server."/>
+              </flex>
+            </flex>
+          </if>
+          <grid class="legend" min-column="280">
+            <each items="{list.Value!.Permissions}" as="permission" key="{permission.Name}">
+              <flex class="legend-row">
+                <label class="legend-name" value="{permission.Name}"/>
+                <label class="small-note grows" value="{permission.Description}"/>
+              </flex>
+            </each>
+          </grid>
+          <flex class="members">
+            <section-head text="Who can change what · {list.Value!.Staff.Count}"/>
+            <flex class="member-strip channels">
+              <flex class="member-who"/>
+              <flex class="pads">
+                <each items="{list.Value!.Permissions}" as="permission" key="{permission.Name}">
+                  <flex class="channel">
+                    <each items="{permission.Name.ToUpperInvariant().Select(character => character.ToString()).ToList()}" as="letter">
+                      <label class="channel-letter" value="{letter}"/>
+                    </each>
+                  </flex>
+                </each>
+              </flex>
+              <flex class="member-acts wide-only"/>
+            </flex>
+            <each items="{list.Value!.Staff}" as="member" key="{member.Username}">
+              <flex class="member">
+                <flex class="member-strip">
+                  <flex class="member-who">
+                    <label class="member-name" value='{member.Username + (Same(member.Username, Account.Username.Peek) ? " · you" : "")}'/>
+                    <label class="small-note" value="{Role(member)}"/>
+                  </flex>
+                  <flex class="pads">
+                    <each items="{list.Value!.Permissions}" as="permission" key="{permission.Name}">
+                      <tooltip class="pad-tip" text="{permission.Description}">
+                        <button class="pad" class.lit="{On(member, permission.Name)}" class.fixed='{member.Role == "owner"}'
+                                disabled='{member.Role == "owner" || saving.Value == member.Username}' on.click="{() => Toggle(member, permission.Name)}">
+                          <panel class="pending" class.pending-on='{member.Role != "owner" &amp;&amp; Pending(member, permission.Name) &amp;&amp; On(member, permission.Name)}'
+                                 class.pending-off='{member.Role != "owner" &amp;&amp; Pending(member, permission.Name) &amp;&amp; !On(member, permission.Name)}'/>
+                        </button>
+                      </tooltip>
+                    </each>
+                  </flex>
+                  <flex class="member-acts">
+                    <if condition='{member.Role != "owner"}'>
+                      <if condition="{IsDirty(member)}">
+                        <button class="primary small" disabled="{saving.Value != null}" on.click="{() => Save(member)}">
+                          <label class="primary-text" value='{saving.Value == member.Username ? "Saving…" : "Save"}'/>
+                        </button>
+                      </if>
+                      <button class="text-button" on.click="{() => confirming.Value = member.Username}">
+                        <label class="quiet-text" value="Remove"/>
+                      </button>
+                    </if>
+                  </flex>
+                </flex>
+                <if condition="{confirming.Value == member.Username}">
+                  <flex class="member-confirm">
+                    <label class="member-name" value="Remove {member.Username} from the staff?"/>
+                    <label class="small-note confirm-text" value="They lose the panel and every permission. Their account stays as it is."/>
+                    <flex class="admin-bar">
+                      <button class="danger" on.click="{() => Remove(member)}">
+                        <label class="danger-text" value="Remove from staff"/>
+                      </button>
+                      <button class="quiet" on.click="{() => confirming.Value = null}">
+                        <label class="outline-text" value="Keep"/>
+                      </button>
+                    </flex>
+                  </flex>
+                </if>
+                <if condition="{notes.Value.ContainsKey(member.Username)}">
+                  <label class="small-note member-note" class.tone-ember="{notes.Value[member.Username].Failed}" value="{notes.Value[member.Username].Text}"/>
+                </if>
+              </flex>
+            </each>
+            <if condition='{removed.Value != ""}'>
+              <label class="note spaced-small" value="{removed.Value}"/>
+            </if>
+          </flex>
+          <flex class="promote">
+            <section-head text="Make an admin"/>
+            <flex class="promote-form">
+              <label class="small-note" value="Their username"/>
+              <flex class="admin-bar">
+                <text-input class="field grows" max-length="32" bind.value="{typed}" on.commit="{Promote}"/>
+                <button class="quiet" disabled='{typed.Value.Trim() == "" || adding.Value}' on.click="{Promote}">
+                  <label class="outline-text" value="Make admin"/>
+                </button>
+              </flex>
+              <label class="small-note" value="They start able to look and change nothing."/>
+              <if condition="{added.Value != null}">
+                <label class="note" class.note-failed="{added.Value!.Value.Failed}" class.tone-primary="{!added.Value!.Value.Failed}" value="{added.Value!.Value.Text}"/>
+              </if>
+            </flex>
+          </flex>
+        </else>
+      </else>
+    </flex>
+  </layout>
+</sundex>

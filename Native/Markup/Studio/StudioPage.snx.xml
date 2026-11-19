@@ -1,0 +1,13 @@
+<sundex version="2.0" component="studio-page">
+  <style language="sundex" src="Markup/Studio/Studio.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Studio/StudioPage.snx.csx"/>
+
+  <layout>
+    <flex class="studio-frame">
+      <staff-gate needs="studio">
+        <studio-body/>
+      </staff-gate>
+    </flex>
+  </layout>
+</sundex>

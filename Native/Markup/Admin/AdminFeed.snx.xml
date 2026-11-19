@@ -1,0 +1,25 @@
+<sundex version="2.0" component="admin-feed">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="limit" type="int" default="0"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/AdminFeed.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <region>
+      <each items="{lines.Value}" as="line" key="{line.Id}">
+        <flex class="feed-line">
+          <label class="mono-small feed-target" value="{line.Target}"/>
+          <label class="mono-small" font-color="{Theme.Status(line.Status)}" value="{line.Status.ToString()}"/>
+          <label class="mono-small feed-path" value="{line.Method} {Lib.Dec(line.Path)}"/>
+          <label class="mono-small" value="{line.Milliseconds:0}ms"/>
+        </flex>
+      </each>
+      <empty>
+        <label class="mono-small feed-note" value='{Fleet.Following.Value ? "Waiting for requests…" : "Connecting…"}'/>
+      </empty>
+    </region>
+  </layout>
+</sundex>

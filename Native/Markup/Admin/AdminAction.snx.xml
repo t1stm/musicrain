@@ -1,0 +1,34 @@
+<sundex version="2.0" component="admin-action">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="target" type="string"/>
+    <prop name="action" type="string"/>
+    <prop name="label" type="string"/>
+    <prop name="parameters" type="IEnumerable&lt;KeyValuePair&lt;string, string&gt;&gt;?" default="{null}"/>
+    <prop name="confirm" type="string?" default="{null}"/>
+    <prop name="ask" type="Musicrain.Markup.AdminModel.Prompt?" default="{null}"/>
+    <prop name="danger" type="bool" default="false"/>
+    <prop name="off" type="bool" default="false"/>
+    <prop name="title" type="string?" default="{null}"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/AdminAction.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="action">
+      <tooltip text="{tip.Value}">
+        <button class="admin-button" class.danger-button="{danger}" disabled="{!allowed.Value || off || busy.Value}" on.click="{Press}">
+          <label class="admin-button-text" value="{label}"/>
+        </button>
+      </tooltip>
+      <if condition='{error.Value != ""}'>
+        <label class="small-ember action-error" value="{error.Value}"/>
+      </if>
+      <gate-dialog open="{asking.Value}" on.close="{() => asking.Value = false}">
+        <ask-card message='{ask?.Message ?? confirm ?? ""}' ask="{ask}" confirm-label="{label}" danger="{danger}"
+                  on.answer="{value => { asking.Value = false; Run(ask != null ? value : null); }}" on.cancel="{() => asking.Value = false}"/>
+      </gate-dialog>
+    </flex>
+  </layout>
+</sundex>

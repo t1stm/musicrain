@@ -1,0 +1,17 @@
+<sundex version="2.0" component="source-badge">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <prop name="of" type="string?"/>
+    <!-- Square-cornered over a card's artwork, round in a row. -->
+    <prop name="square" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/SourceBadge.snx.csx" imports="[Musicrain.Logic, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="badge" class.square="{square}" fill="{Theme.Badge(source.Badge)}">
+      <label class="badge-text" class.square-text="{square}" value="{source.Name}"/>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,33 @@
+<sundex version="2.0" component="dock-sheet">
+  <style language="sundex" src="Markup/Shell/Shell.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/DockSheet.snx.csx" imports="[Musicrain.Core, Musicrain.Stores, Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <region>
+      <if condition="{player.Dock.Value != null}">
+        <if condition="{phone.Value}">
+          <button class="sheet-shade" on.click="{() => player.Dock.Value = null}"/>
+        </if>
+        <flex class="sheet" class.phone="{phone.Value}" top="{Top()}">
+          <flex class="sheet-tabs">
+            <button class="sheet-tab" class.on='{player.Dock.Value == "chat"}' on.click='{() => player.Dock.Value = "chat"}'>
+              <label class="sheet-tab-text" class.on='{player.Dock.Value == "chat"}' value="Chat"/>
+            </button>
+            <button class="sheet-tab" class.on='{player.Dock.Value == "queue"}' on.click='{() => player.Dock.Value = "queue"}'>
+              <label class="sheet-tab-text" class.on='{player.Dock.Value == "queue"}' value="Queue · {Queue.Items.Value.Count}"/>
+            </button>
+          </flex>
+          <flex class="sheet-body">
+            <if condition='{player.Dock.Value == "chat"}'>
+              <chat-panel/>
+            </if>
+            <else>
+              <queue-panel/>
+            </else>
+          </flex>
+        </flex>
+      </if>
+    </region>
+  </layout>
+</sundex>

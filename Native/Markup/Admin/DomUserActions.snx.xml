@@ -1,0 +1,24 @@
+<sundex version="2.0" component="dom-user-actions">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="user" type="Musicrain.Logic.JsonView"/>
+    <prop name="note" type="string"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/DomUserActions.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="actions">
+      <admin-action target="{serviceName}" action="rename-user" label="Rename" parameters="{who}" off="{staff}" title="{title}"
+                    ask='{new AdminModel.Prompt("name", $"New username for {username}:", "text", username)}'/>
+      <admin-action target="{serviceName}" action="sign-out-user" label="Sign out" parameters="{who}" off="{staff}" title="{title}"
+                    confirm='{$"Sign {username} out of all {member.Count("activeTokens")} session(s)?"}'/>
+      <admin-action target="{serviceName}" action="reset-password" label="Reset password" parameters="{who}" off="{staff}" title="{title}"
+                    ask='{new AdminModel.Prompt("password", $"New password for {username}. This also signs them out everywhere.", "password", MinLength: 8)}'/>
+      <admin-action target="{serviceName}" action="delete-user" label="Delete" danger="true" parameters="{who}" off="{staff}" title="{title}"
+                    confirm='{$"Delete the account {username} and all {member.Count("playlists")} of its playlists?\n\nThis cannot be undone."}'/>
+    </flex>
+  </layout>
+</sundex>

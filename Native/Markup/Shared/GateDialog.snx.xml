@@ -1,0 +1,27 @@
+<sundex version="2.0" component="gate-dialog">
+  <style language="sundex" src="Markup/Shared/Shared.snx.ss"/>
+
+  <props>
+    <prop name="open" type="bool"/>
+    <prop name="dismissable" type="bool" default="true"/>
+    <!-- Room for a file picker: 640px of content instead of max-w-md. -->
+    <prop name="wide" type="bool" default="false"/>
+    <event name="close"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Shared/GateDialog.snx.csx" imports="[Musicrain.Core]"/>
+
+  <layout>
+    <region>
+      <if condition="{open}">
+        <portal>
+          <modal class="gate-modal" on.dismiss-requested="{Dismiss}">
+            <flex class="gate" class.gate-wide="{wide}">
+              <slot/>
+            </flex>
+          </modal>
+        </portal>
+      </if>
+    </region>
+  </layout>
+</sundex>

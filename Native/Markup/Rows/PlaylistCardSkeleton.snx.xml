@@ -1,0 +1,14 @@
+<sundex version="2.0" component="playlist-card-skeleton">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <layout>
+    <flex class="playlist-card">
+      <panel class="card-rail"/>
+      <flex class="card-body">
+        <panel class="skeleton card-cover"/>
+        <panel class="skeleton sk-card-name"/>
+        <panel class="skeleton sk-card-meta"/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

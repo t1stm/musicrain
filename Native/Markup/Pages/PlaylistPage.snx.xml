@@ -1,0 +1,13 @@
+<sundex version="2.0" component="playlist-page">
+  <style language="sundex" src="Markup/Pages/Playlist.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/PlaylistPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <region>
+      <each items="{shown.Value}" as="model" key="{model}">
+        <playlist-body model="{model}"/>
+      </each>
+    </region>
+  </layout>
+</sundex>

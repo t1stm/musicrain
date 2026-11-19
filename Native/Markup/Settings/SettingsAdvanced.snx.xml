@@ -1,0 +1,34 @@
+<sundex version="2.0" component="settings-advanced">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsAdvanced.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="category">
+      <label class="h1" value="Advanced"/>
+      <flex class="block block-first block-tight">
+        <section-head text="Track menu"/>
+        <switch-row label="Show Download raw and Copy ID" on="{Advanced.TrackTools.Value}" on.changed="{on => Advanced.TrackTools.Value = on}"/>
+        <label class="note narrow" value="Two tools in every track's menu: the original file, where there is one, and the ID the API knows the track by."/>
+      </flex>
+      <flex class="block block-12">
+        <section-head text="Vibration"/>
+        <label class="note narrow" value="A tick in the hand when a swipe or a hold has gone far enough to land. Phones' motors differ, so pick one you can feel."/>
+        <flex class="rich narrow">
+          <word-run text="Whether anything is felt depends on the device: "/>
+          <label class="note chalk" value="this app can't vibrate"/>
+          <word-run text=", so this setting does nothing here."/>
+        </flex>
+        <segmented class="segments faded" options="{vibrations}" value="{vibration.Value}" disabled="true"/>
+        <sync-toggle key="vibrationMs"/>
+      </flex>
+      <flex class="block block-tight">
+        <section-head text="Room sync"/>
+        <switch-row label="Log room sync to the console" on="{Advanced.LogSync.Value}"
+                    on.changed="{on => { Advanced.LogSync.Value = on; SyncClock.Debug = on; }}"/>
+        <label class="note narrow" value="Every sample, seek and correction the room's clock makes, for working out why a room drifts."/>
+        <sync-toggle key="logSync"/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

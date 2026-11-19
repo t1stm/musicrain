@@ -1,0 +1,47 @@
+<sundex version="2.0" component="staff-gate">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <!-- The permission the page needs, if any. -->
+    <prop name="needs" type="string?" default="{null}"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/StaffGate.snx.csx" imports="[Musicrain.Core, Musicrain.Stores]"/>
+
+  <layout>
+    <region>
+      <if condition='{state.Value == "out"}'>
+        <flex class="rich gate-line">
+          <button class="run-link" on.click='{() => Router.Goto($"/settings/account?next={Url.Escape(Router.Url.Peek)}")}'>
+            <label class="inline-link" value="Sign in"/>
+          </button>
+          <word-run text=" to continue."/>
+        </flex>
+      </if>
+      <else-if condition='{state.Value == "checking"}'>
+        <flex class="checking">
+          <panel class="skeleton sk-heading"/>
+          <panel class="skeleton sk-line"/>
+        </flex>
+      </else-if>
+      <else-if condition='{state.Value == "outsider"}'>
+        <if condition='{HasSlot("outsider")}'>
+          <slot name="outsider"/>
+        </if>
+        <else>
+          <label class="note gate-line" value="This page is for staff."/>
+        </else>
+      </else-if>
+      <else-if condition='{state.Value == "refused"}'>
+        <flex class="rich gate-line">
+          <word-run text="This needs the "/>
+          <label class="mono-chalk" value="{needs} "/>
+          <word-run text="permission. Ask the owner."/>
+        </flex>
+      </else-if>
+      <else>
+        <slot/>
+      </else>
+    </region>
+  </layout>
+</sundex>

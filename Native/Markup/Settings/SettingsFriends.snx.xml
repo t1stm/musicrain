@@ -1,0 +1,91 @@
+<sundex version="2.0" component="settings-friends">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsFriends.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="category">
+      <invite-gate open="{inviting.Value}" on.close="{() => inviting.Value = false}"/>
+      <accept-gate code="{asking.Value}" on.accepted="{Accepted}" on.close="{() => asking.Value = null}"
+                   on.own-code="{() => { asking.Value = null; ShowCode(); }}"/>
+      <label class="h1" value="Friends"/>
+      <label class="note narrow lead" value="Friends can open playlists you share with friends, and you can let them edit yours."/>
+      <if condition="{!Account.SignedIn}">
+        <flex class="rich block-first">
+          <button class="run-link" on.click='{() => Router.Goto($"/settings/account?next={Url.Escape("/settings/friends")}")}'>
+            <label class="inline-link" value="Sign in"/>
+          </button>
+          <word-run text=" to add friends."/>
+        </flex>
+      </if>
+      <else>
+        <flex class="block block-first friends-block">
+          <section-head text="Add friends"/>
+          <button class="primary tall" on.click="{ShowCode}">
+            <label class="primary-text" value="Show my code"/>
+            <if condition="{live.Value &amp;&amp; left.Value > 0}">
+              <label class="code-left" value=" · {Friends.MinutesAndSeconds(left.Value)} left"/>
+            </if>
+          </button>
+          <flex class="field-group">
+            <label class="small-note" value="Have a code?"/>
+            <flex class="name-row">
+              <text-input class="field code-field" placeholder="K7QM-3XRD" max-length="9" bind.value="{typed}" on.commit="{AddTyped}"/>
+              <button class="quiet" disabled='{typed.Value.Trim() == ""}' on.click="{AddTyped}">
+                <label class="outline-text" value="Add friend"/>
+              </button>
+            </flex>
+          </flex>
+          <if condition='{note.Value != ""}'>
+            <label class="note tone-primary" value="{note.Value}"/>
+          </if>
+          <if condition='{Friends.Error.Value != "" &amp;&amp; !inviting.Value &amp;&amp; asking.Value == null}'>
+            <label class="note note-failed" value="{Friends.Error.Value}"/>
+          </if>
+        </flex>
+        <flex class="block friends-block friends-list">
+          <section-head text='{"Your friends" + (Friends.List.Value.Count > 0 ? $" · {Friends.List.Value.Count}" : "")}'/>
+          <if condition="{Friends.Loaded &amp;&amp; Friends.List.Value.Count == 0}">
+            <label class="note" value="No friends yet. Show your code to the people you’re with, or send the link to a group chat."/>
+          </if>
+          <else>
+            <each items="{Friends.List.Value}" as="name" key="{name}">
+              <flex class="friend">
+                <if condition="{confirming.Value == name}">
+                  <flex class="friend-confirm">
+                    <label class="friend-name" value="Remove {name}?"/>
+                    <label class="small-note friend-warning" value="You stop editing each other’s playlists. Tracks either of you added stay where they are."/>
+                    <flex class="form-buttons">
+                      <button class="danger" on.click="{() => Remove(name)}">
+                        <label class="danger-text" value="Remove"/>
+                      </button>
+                      <button class="quiet" on.click="{() => confirming.Value = null}">
+                        <label class="outline-text" value="Keep"/>
+                      </button>
+                    </flex>
+                  </flex>
+                </if>
+                <else>
+                  <flex class="friend-row">
+                    <flex class="initial">
+                      <label class="initial-text" value="{name[..1]}"/>
+                    </flex>
+                    <flex class="friend-words">
+                      <label class="friend-name" value="{name}"/>
+                      <if condition='{Sub(name) != ""}'>
+                        <label class="small-note friend-sub" value="{Sub(name)}"/>
+                      </if>
+                    </flex>
+                    <button class="text-button" on.click="{() => confirming.Value = name}">
+                      <label class="quiet-text" value="Remove"/>
+                    </button>
+                  </flex>
+                </else>
+              </flex>
+            </each>
+          </else>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

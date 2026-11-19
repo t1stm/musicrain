@@ -1,0 +1,26 @@
+<sundex version="2.0" component="room-row">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <props>
+    <prop name="room" type="Musicrain.Logic.Room"/>
+    <prop name="ruled" type="bool" default="false"/>
+    <prop name="unnamed" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Pages/RoomRow.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="room-row" class.ruled="{ruled}">
+      <flex class="room-words">
+        <label class="room-name" class.unnamed="{unnamed}" value='{unnamed ? "Unnamed room" : Songs.RoomLabel(listing)}'/>
+        <if condition='{listing.Description.Trim() != ""}'>
+          <label class="room-description" value="{listing.Description.Trim()}"/>
+        </if>
+      </flex>
+      <label class="room-id" value="{id}"/>
+      <button class="join" on.click='{() => Router.Goto($"/room?id={listing.RoomID}")}'>
+        <label class="join-text" value="Join"/>
+      </button>
+    </flex>
+  </layout>
+</sundex>

@@ -1,0 +1,22 @@
+<sundex version="2.0" component="admin-check">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="on" type="bool"/>
+    <prop name="label" type="string" default=""/>
+    <event name="changed" type="bool"/>
+  </props>
+
+  <logic language="csharp" imports="[Musicrain.UI]"/>
+
+  <layout>
+    <button class="check-row" on.click="{() => changed(!on)}">
+      <flex class="check-box" class.checked="{on}">
+        <label class="check-tick" visible="{on}" value="{Hero.Check}"/>
+      </flex>
+      <if condition='{label != ""}'>
+        <label class="check-label" value="{label}"/>
+      </if>
+    </button>
+  </layout>
+</sundex>

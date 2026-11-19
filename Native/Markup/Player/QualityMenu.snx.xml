@@ -1,0 +1,34 @@
+<sundex version="2.0" component="quality-menu">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Player/QualityMenu.snx.csx" imports="[Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="pop-layer">
+      <button class="pop-shade" on.click="{Close}"/>
+      <flex class="quality-pop" right="{Math.Max(4, viewport.Width.Value - anchor.X - anchor.Width)}"
+            bottom="{viewport.Height.Value - anchor.Y + 8}">
+        <label class="eyebrow pop-eyebrow" value="Format"/>
+        <flex class="quality-grid">
+          <each items="{Quality.Codecs}" as="codec">
+            <button class="quality-cell codec-cell" class.picked="{Quality.Codec.Value == codec}"
+                    on.click="{() => Quality.Codec.Value = codec}">
+              <label class="quality-text" value="{codec}"/>
+            </button>
+          </each>
+        </flex>
+        <if condition='{Quality.Codec.Value != "FLAC"}'>
+          <label class="eyebrow pop-eyebrow bitrate-eyebrow" value="Bitrate"/>
+          <flex class="quality-grid">
+            <each items="{Quality.Bitrates}" as="kbps">
+              <button class="quality-cell bitrate-cell" class.picked="{Quality.Bitrate.Value == kbps}"
+                      on.click="{() => Quality.Bitrate.Value = kbps}">
+                <label class="quality-text quality-mono" value="{kbps.ToString()}"/>
+              </button>
+            </each>
+          </flex>
+        </if>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

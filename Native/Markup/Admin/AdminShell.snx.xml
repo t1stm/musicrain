@@ -1,0 +1,83 @@
+<sundex version="2.0" component="admin-shell">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminShell.snx.csx" imports="[Musicrain.Core, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="admin">
+      <flex class="admin-nav" class.narrow-hidden="{!index.Value}">
+        <label class="admin-heading" value="Admin"/>
+        <flex class="nav-list">
+          <each items="{links}" as="link">
+            <if condition="{link.Shown()}">
+              <flex class="nav-item" class.wide-item="{link.Wide}">
+                <button class="nav-row" class.open="{path.Value == link.Href}" on.click="{() => Router.Goto(link.Href)}">
+                  <label class="nav-label" class.open="{path.Value == link.Href}" value="{link.Label}"/>
+                  <label class="nav-chevron narrow-only" value="{Hero.ChevronRightMicro}"/>
+                </button>
+              </flex>
+            </if>
+          </each>
+        </flex>
+        <label class="eyebrow services-head" value="Services"/>
+        <flex class="nav-list services-list">
+          <each items="{services.Value}" as="service" key="{service.Name}">
+            <flex class="nav-item">
+              <button class="nav-row" class.open="{Current(service) &amp;&amp; wide.Value}"
+                      on.click='{() => Router.Goto($"/admin/service?name={Url.Escape(service.Name)}")}'>
+                <tooltip text='{service.Up ? "up" : "not answering"}'>
+                  <panel class="dot" class.down="{!service.Up}"/>
+                </tooltip>
+                <label class="nav-label service-name" value="{service.Name}"/>
+                <label class="service-line narrow-only" value="{service.Line}"/>
+                <label class="nav-chevron narrow-only" value="{Hero.ChevronRightMicro}"/>
+              </button>
+            </flex>
+          </each>
+          <if condition="{services.Value.Count == 0}">
+            <label class="note services-empty" value='{Fleet.Error.Value != "" ? Fleet.Error.Value : "Loading…"}'/>
+          </if>
+        </flex>
+      </flex>
+      <flex class="admin-body" class.narrow-hidden="{index.Value}">
+        <if condition="{!index.Value}">
+          <button class="admin-up narrow-only" on.click="{Up}">
+            <label class="nav-chevron" value="{Hero.ChevronLeftMicro}"/>
+            <label class="note" value="Admin"/>
+          </button>
+        </if>
+        <if condition="{!live.Value}">
+          <button class="feed-card" on.click='{() => Router.Goto("/admin/live")}'>
+            <flex class="feed-head">
+              <label class="eyebrow" value="Live activity"/>
+              <if condition="{!Fleet.Following.Value}">
+                <label class="eyebrow plain-case" value=" — reconnecting"/>
+              </if>
+            </flex>
+            <flex class="feed-preview">
+              <admin-feed limit="3"/>
+            </flex>
+          </button>
+        </if>
+        <if condition='{path.Value == "/admin"}'>
+          <admin-overview/>
+        </if>
+        <else-if condition='{path.Value == "/admin/live"}'>
+          <admin-live/>
+        </else-if>
+        <else-if condition='{path.Value == "/admin/audit"}'>
+          <admin-audit/>
+        </else-if>
+        <else-if condition='{path.Value == "/admin/service"}'>
+          <admin-service/>
+        </else-if>
+        <else-if condition='{path.Value == "/admin/staff"}'>
+          <admin-staff/>
+        </else-if>
+        <else>
+          <label class="note" value="No admin page at {path.Value}."/>
+        </else>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

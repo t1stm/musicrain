@@ -1,0 +1,42 @@
+<sundex version="2.0" component="ask-card">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="message" type="string"/>
+    <prop name="ask" type="Musicrain.Markup.AdminModel.Prompt?" default="{null}"/>
+    <prop name="confirm-label" type="string"/>
+    <prop name="danger" type="bool" default="false"/>
+    <event name="answer" type="string"/>
+    <event name="cancel"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/AskCard.snx.csx"/>
+
+  <layout>
+    <flex class="ask">
+      <label class="ask-message" value="{message}"/>
+      <if condition="{ask != null}">
+        <label class="small-note ask-label" value='{ask!.Kind == "password" ? "New password" : "New value"}'/>
+        <text-input autofocus="true" class="field ask-field" password='{ask!.Kind == "password"}' bind.value="{value}" on.commit="{Submit}"/>
+        <if condition="{ask!.MinLength != null}">
+          <label class="small-note" class.tone-ember='{isShort.Value &amp;&amp; value.Value != ""}' value="At least {ask!.MinLength} characters."/>
+        </if>
+      </if>
+      <flex class="ask-buttons">
+        <button class="quiet" on.click="{cancel}">
+          <label class="outline-text" value="Cancel"/>
+        </button>
+        <if condition="{danger}">
+          <button class="danger" disabled="{blocked.Value}" on.click="{Submit}">
+            <label class="danger-text" value="{confirm_label}"/>
+          </button>
+        </if>
+        <else>
+          <button class="primary" disabled="{blocked.Value}" on.click="{Submit}">
+            <label class="primary-text" value="{confirm_label}"/>
+          </button>
+        </else>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

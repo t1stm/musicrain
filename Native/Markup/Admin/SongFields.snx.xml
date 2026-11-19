@@ -1,0 +1,33 @@
+<sundex version="2.0" component="song-fields">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="titles" type="Sundex.Reactive.State&lt;string&gt;"/>
+    <prop name="artists" type="Sundex.Reactive.State&lt;string&gt;"/>
+    <prop name="album" type="Sundex.Reactive.State&lt;string&gt;"/>
+    <prop name="album-hint" type="string"/>
+    <prop name="mixed-titles" type="bool" default="false"/>
+    <prop name="mixed-artists" type="bool" default="false"/>
+    <prop name="mixed-album" type="bool" default="false"/>
+  </props>
+
+  <layout>
+    <flex class="song-fields">
+      <flex class="song-field">
+        <label class="eyebrow field-label" value="Title variants"/>
+        <text-input class="field edit-box edit-area" class.mixed="{mixed_titles}" multiline="true" bind.value="{titles}"/>
+        <label class="small-text hint" value="One per line. The first is the display name."/>
+      </flex>
+      <flex class="song-field">
+        <label class="eyebrow field-label" value="Artist variants"/>
+        <text-input class="field edit-box edit-area" class.mixed="{mixed_artists}" multiline="true" bind.value="{artists}"/>
+        <label class="small-text hint" value="One per line. Compound names like &quot;A &amp; B&quot; stay on one line."/>
+      </flex>
+      <flex class="song-field">
+        <label class="eyebrow field-label" value="Album"/>
+        <text-input class="field edit-box" class.mixed="{mixed_album}" bind.value="{album}"/>
+        <label class="small-text hint" value="{album_hint}"/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

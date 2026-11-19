@@ -1,0 +1,15 @@
+<sundex version="2.0" component="dots">
+  <style language="sundex" src="Markup/Rows/Rows.snx.ss"/>
+
+  <props>
+    <event name="open"/>
+  </props>
+
+  <logic language="csharp" imports="[Musicrain.UI]"/>
+
+  <layout>
+    <button class="dots" on.click="{open}">
+      <label class="icon-glyph" value="{Hero.EllipsisHorizontal}"/>
+    </button>
+  </layout>
+</sundex>

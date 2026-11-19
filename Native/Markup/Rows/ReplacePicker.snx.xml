@@ -1,0 +1,49 @@
+<sundex version="2.0" component="replace-picker">
+  <style language="sundex" src="Markup/Rows/Menu.snx.ss"/>
+
+  <props>
+    <prop name="track" type="Musicrain.Logic.SearchResult"/>
+    <event name="back"/>
+    <event name="picked" type="Musicrain.Logic.SearchResult"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/ReplacePicker.snx.csx" imports="[Musicrain.Logic, Musicrain.UI]"/>
+
+  <layout>
+    <region>
+      <menu-row icon="{Hero.ChevronLeft}" text="Replace" ruled="false" on.pick="{back}"/>
+      <flex class="replace-search">
+        <text-input class="field picker-field" bind.value="{draft}" on.commit="{Search}"/>
+        <button class="quiet" on.click="{Search}">
+          <label class="icon replace-search-icon" value="{Hero.MagnifyingGlass}"/>
+          <label class="outline-text" value="Search"/>
+        </button>
+      </flex>
+      <flex class="replace-list">
+        <each items="{rows.Value}" as="row" key="{row.Key}">
+          <button class="menu-row ruled" on.click="{() => { if (row.Result.Id != item.Id) picked(row.Result); }}">
+            <image class="replace-cover" src="{Lib.CoverOrEmpty(row.Result.ThumbnailUrl, Lib.Row)}"/>
+            <flex class="replace-words">
+              <label class="replace-name" value='{row.Result.Name ?? ""}'/>
+              <label class="replace-artist" value='{row.Result.Artist ?? ""}'/>
+            </flex>
+            <source-badge of="{row.Result.Id}"/>
+            <label class="replace-time" value='{row.Result.Id == item.Id ? "current" : Lib.TimeString(Lib.SpanSeconds(row.Result.Duration))}'/>
+          </button>
+        </each>
+        <if condition="{searching.Value &amp;&amp; results.Value.Count &lt; 3}">
+          <flex class="replace-skeleton">
+            <panel class="skeleton sk-replace-cover"/>
+            <panel class="skeleton sk-line-short"/>
+          </flex>
+        </if>
+        <if condition="{failed.Value}">
+          <label class="menu-failed" value="The search did not finish. Search again."/>
+        </if>
+        <if condition="{!searching.Value &amp;&amp; results.Value.Count == 0 &amp;&amp; !failed.Value}">
+          <label class="menu-note" value="Nothing matched “{term.Peek}”. Try other words."/>
+        </if>
+      </flex>
+    </region>
+  </layout>
+</sundex>

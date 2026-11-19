@@ -1,0 +1,45 @@
+<sundex version="2.0" component="session-strip">
+  <style language="sundex" src="Markup/Shell/Strip.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/SessionStrip.snx.csx" imports="[Musicrain.Core, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="strip">
+      <flex class="strip-left">
+        <if condition="{renaming.Value}">
+          <text-input autofocus="true" class="field strip-field" bind.value="{draft}" on.commit="{Commit}" on.blur="{Commit}"/>
+        </if>
+        <else>
+          <label class="strip-title" value="{title.Value}"/>
+          <button class="strip-icon-button" on.click="{StartRename}">
+            <label class="strip-icon" value="{Hero.PencilSquare}"/>
+          </button>
+        </else>
+        <if condition='{RoomSession.Description.Value != ""}'>
+          <label class="strip-description" value="{RoomSession.Description.Value}"/>
+        </if>
+      </flex>
+      <flex class="strip-right">
+        <label class="strip-state" class.holding='{hold.Value == "holding"}' class.playing='{hold.Value == "playing"}'
+               value='{RoomSession.Status.Value + (RoomSession.Members.Value > 0 ? $" · {RoomSession.Members.Value}" : "")}'/>
+        <if condition='{RoomSession.Status.Value != "offline"}'>
+          <tooltip class="strip-md" text="{legend.Value}">
+            <label class="strip-stat" value="[{stats.Value}]"/>
+          </tooltip>
+          <tooltip class="strip-md" text="How far behind the clock this device's sound is, as BASS reports it. Output it cannot measure, a Bluetooth link or an AV receiver, is not in this number yet.">
+            <label class="strip-stat" value="{AudioState.MeasuredMs.Value + AudioState.LatencyMs} ms out"/>
+          </tooltip>
+          <tooltip text="Sync to the room now">
+            <button class="strip-icon-button" on.click="{RoomSession.Resync}">
+              <label class="strip-icon" value="{Hero.ArrowPath}"/>
+            </button>
+          </tooltip>
+        </if>
+        <button class="strip-leave" on.click="{Leave}">
+          <label class="strip-leave-text" value="Leave"/>
+        </button>
+      </flex>
+      <panel class="strip-rail" class.holding='{hold.Value == "holding"}' class.playing='{hold.Value == "playing"}'/>
+    </flex>
+  </layout>
+</sundex>

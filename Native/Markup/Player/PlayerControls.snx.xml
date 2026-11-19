@@ -1,0 +1,26 @@
+<sundex version="2.0" component="player-controls">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="size" type="float" default="32"/>
+    <prop name="icon" type="float" default="26"/>
+    <prop name="filled" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/PlayerControls.snx.csx" imports="[Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="controls">
+      <button class="control" width="{size}" height="{size}" on.click="{Queue.PreviousTrack}">
+        <label class="control-icon" font-size="{icon}" value="{Hero.Backward}"/>
+      </button>
+      <button class="control" class.filled="{filled}" width="{size}" height="{size}" on.click="{player.PlayPause}">
+        <label class="control-icon" font-size="{icon}" value="{AudioState.Paused.Value ? Hero.Play : Hero.Pause}"/>
+      </button>
+      <button class="control" width="{size}" height="{size}" on.click='{() => Queue.NextTrack("next")}'
+              on.hover-enter="{Queue.PreloadNext}">
+        <label class="control-icon" font-size="{icon}" value="{Hero.Forward}"/>
+      </button>
+    </flex>
+  </layout>
+</sundex>

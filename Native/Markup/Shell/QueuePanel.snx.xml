@@ -1,0 +1,129 @@
+<sundex version="2.0" component="queue-panel">
+  <style language="sundex" src="Markup/Shell/Shell.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Shell/QueuePanel.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI, Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <flex class="queue">
+      <if condition="{items.Value.Count == 0}">
+        <flex class="queue-empty">
+          <word-run text="Queue’s empty. Add something from "/>
+          <button class="run-link" on.click='{() => Router.Goto("/search")}'>
+            <label class="inline-link" value="search"/>
+          </button>
+          <word-run text=", or "/>
+          <button class="run-link" on.click='{() => Router.Goto("/")}'>
+            <label class="inline-link" value="roll a track"/>
+          </button>
+          <word-run text=" on the home page."/>
+        </flex>
+      </if>
+      <else>
+        <flex class="queue-now">
+          <label class="eyebrow queue-eyebrow" value="Now playing"/>
+          <if condition="{current.Value != null}">
+            <flex class="now-row">
+              <image class="now-cover" src="{Lib.CoverOrEmpty(current.Value!.ThumbnailUrl, Lib.Card)}"/>
+              <flex class="now-words">
+                <label class="now-name" value="{current.Value!.Name ?? &quot;&quot;}"/>
+                <flex class="now-credit">
+                  <artist-link artist="{current.Value!.Artist}" tone="small"/>
+                  <label class="queue-source" value=" · {Lib.SourceOf(current.Value!.Id).Name}"/>
+                </flex>
+                <flex class="now-progress">
+                  <panel class="now-bar" width="{progress.Value}"/>
+                </flex>
+              </flex>
+            </flex>
+          </if>
+          <else>
+            <label class="note" value="Pick a track to start listening."/>
+          </else>
+        </flex>
+        <flex class="queue-next-section">
+          <label class="eyebrow queue-eyebrow" value="Next up · {nextCount.Value}"/>
+          <if condition="{nextCount.Value > 0}">
+            <reorder-list ref="list" class="queue-next" on.move="{Move}" after-layout="{NearEnd}">
+              <each items="{next.Value}" as="entry">
+                <button class="queue-row" on.click="{() => Queue.PlayIndex(at.Peek + entry.Offset + 1)}">
+                  <label class="queue-number" value="{(entry.Offset + 1).ToString()}"/>
+                  <image class="queue-cover" src="{Lib.CoverOrEmpty(entry.Item.ThumbnailUrl, Lib.Row)}"/>
+                  <flex class="queue-words">
+                    <label class="queue-name" value="{entry.Item.Name ?? &quot;&quot;}"/>
+                    <flex class="now-credit">
+                      <artist-link artist="{entry.Item.Artist}" tone="small"/>
+                      <label class="queue-source" value=" · {Lib.SourceOf(entry.Item.Id).Name}"/>
+                    </flex>
+                  </flex>
+                  <button class="queue-remove" on.click="{() => Queue.RemoveIndex(at.Peek + entry.Offset + 1)}">
+                    <label class="queue-remove-text" value="×"/>
+                  </button>
+                </button>
+              </each>
+              <if condition="{shown.Value &lt; nextCount.Value}">
+                <button class="queue-more" on.click="{() => shown.Value += Lib.Step}">
+                  <label class="queue-small-eyebrow" value="Show more · {nextCount.Value - shown.Value} left"/>
+                </button>
+              </if>
+            </reorder-list>
+          </if>
+          <else>
+            <label class="note" value="Nothing queued after this track."/>
+          </else>
+        </flex>
+        <flex class="queue-played">
+          <button class="queue-played-toggle" on.click="{() => showPlayed.Value = !showPlayed.Peek}">
+            <label class="eyebrow" value="Played · {at.Value}"/>
+            <label class="eyebrow" value='{showPlayed.Value ? "−" : "+"}'/>
+          </button>
+          <if condition="{showPlayed.Value &amp;&amp; at.Value > 0}">
+            <flex class="queue-played-list">
+              <each items="{played.Value}" as="entry">
+                <flex class="played-row">
+                  <label class="queue-number" value="{entry.Number.ToString()}"/>
+                  <label class="played-name" value="{entry.Item.Name ?? &quot;&quot;}"/>
+                </flex>
+              </each>
+            </flex>
+          </if>
+        </flex>
+        <if condition='{PlaylistStore.Error.Value != ""}'>
+          <label class="queue-error" value="{PlaylistStore.Error.Value}"/>
+        </if>
+        <flex class="queue-foot">
+          <if condition="{naming.Value &amp;&amp; Account.SignedIn}">
+            <text-input autofocus="true" class="field queue-name-field" max-length="80" bind.value="{draft}" on.commit="{Save}"/>
+            <button class="small-button small-primary" disabled="{PlaylistStore.Loading.Value}" on.click="{Save}">
+              <label class="small-text small-text-white" value='{PlaylistStore.Loading.Value ? "Saving…" : "Save playlist"}'/>
+            </button>
+          </if>
+          <else>
+            <if condition="{naming.Value}">
+              <label class="queue-small-eyebrow queue-summary" value="Sign in to keep playlists."/>
+            </if>
+            <else-if condition="{saved.Value != null}">
+              <flex class="queue-summary">
+                <label class="queue-small-eyebrow" value="Saved to"/>
+                <button class="run-link" on.click='{() => Router.Goto($"/playlist?id={saved.Peek!.Value.Id}")}'>
+                  <label class="queue-small-eyebrow queue-saved" value="{saved.Value!.Value.Name}"/>
+                </button>
+              </flex>
+            </else-if>
+            <else>
+              <label class="queue-small-eyebrow queue-summary" value="{items.Value.Count} tracks · {remaining.Value} left"/>
+            </else>
+            <button class="small-button" on.click="{StartNaming}">
+              <label class="small-text" value="Save"/>
+            </button>
+            <button class="small-button" on.click="{Queue.Shuffle}">
+              <label class="small-text" value="Shuffle"/>
+            </button>
+            <button class="small-button" on.click="{Queue.ClearOthers}">
+              <label class="small-text small-text-quiet" value="Clear"/>
+            </button>
+          </else>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

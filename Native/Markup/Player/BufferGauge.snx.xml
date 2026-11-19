@@ -1,0 +1,18 @@
+<sundex version="2.0" component="buffer-gauge">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="edge" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/BufferGauge.snx.csx" imports="[Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <flex class="gauge" class.edge="{edge}" opacity="{player.Buffering.Value ? 1f : 0f}">
+      <if condition="{player.Buffering.Value}">
+        <rain/>
+      </if>
+      <panel class="gauge-level" height="{level.Value}"/>
+    </flex>
+  </layout>
+</sundex>

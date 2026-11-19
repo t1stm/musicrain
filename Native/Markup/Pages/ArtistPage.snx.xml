@@ -1,0 +1,39 @@
+<sundex version="2.0" component="artist-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/ArtistPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="page centered">
+      <flex class="page-column page-column-tight">
+        <flex class="title-block">
+          <label class="eyebrow tone-gold" value="Artist"/>
+          <label class="page-title" value='{term.Value != "" ? term.Value : "Choose an artist"}'/>
+        </flex>
+        <if condition='{term.Value == ""}'>
+          <label class="prose" value="Search for an artist, or choose one from the library on the home page."/>
+        </if>
+        <else>
+          <flex class="tabs">
+            <each items="{tabs}" as="tab">
+              <button class="tab" class.picked="{active.Value == tab.Side}" on.click="{() => Pick(tab.Side)}">
+                <label class="tab-text" class.picked="{active.Value == tab.Side}" value="{TabLabel(tab)}"/>
+              </button>
+            </each>
+          </flex>
+          <flex class="rows">
+            <each items="{rows.Value}" as="result" key="{result.Id}">
+              <song-row result="{result}" origin='{new Origin("artist", term.Peek)}'/>
+            </each>
+            <each items="{Enumerable.Range(0, missing.Value)}" as="slot">
+              <row-skeleton/>
+            </each>
+            <if condition="{!busy.Value &amp;&amp; rows.Value.Count == 0}">
+              <label class="prose" value="No {noun.Value} tracks matched this artist."/>
+            </if>
+          </flex>
+        </else>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

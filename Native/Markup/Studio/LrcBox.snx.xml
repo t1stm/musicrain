@@ -1,0 +1,22 @@
+<sundex version="2.0" component="lrc-box">
+  <style language="sundex" src="Markup/Studio/Studio.snx.ss"/>
+
+  <props>
+    <prop name="model" type="Musicrain.Markup.StudioModel"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Studio/LrcBox.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="lrc-box">
+      <if condition="{band.Value != null}">
+        <panel class="band" top="{band.Value!.Value.Top}" height="{band.Value!.Value.Height}"/>
+        <panel class="band-edge" top="{band.Value!.Value.Top}" height="{band.Value!.Value.Height}"/>
+      </if>
+      <each items="{marks.Value}" as="mark">
+        <panel class="mark" top="{mark}"/>
+      </each>
+      <text-input ref="editor" class="lrc-field" multiline="true" bind.value="{studio.Lrc}"/>
+    </flex>
+  </layout>
+</sundex>

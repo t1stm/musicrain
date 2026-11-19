@@ -1,0 +1,54 @@
+<sundex version="2.0" component="rooms-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/RoomsPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="page page-rooms page-rooms-list">
+      <flex class="rooms-head">
+        <label class="rooms-title" value="Rooms"/>
+        <label class="eyebrow rooms-live" class.tone-primary="{Rooms.Connected.Value}" value='{Rooms.Connected.Value ? "live" : "connecting"}'/>
+      </flex>
+      <flex class="panel-card">
+        <label class="eyebrow card-eyebrow" value="Start a room"/>
+        <flex class="start-row">
+          <text-input class="field start-field" placeholder="Name it (optional)" max-length="120" bind.value="{newName}" on.commit="{Start}"/>
+          <button class="primary" disabled="{starting.Value}" on.click="{Start}">
+            <label class="primary-text" value='{starting.Value ? "Starting…" : "Start a room"}'/>
+          </button>
+        </flex>
+        <if condition='{startError.Value != ""}'>
+          <label class="note note-failed card-error" value="{startError.Value}"/>
+        </if>
+      </flex>
+      <text-input class="field filter-field" placeholder="Filter rooms" bind.value="{filter}"/>
+      <if condition="{Rooms.List.Value.Count == 0}">
+        <label class="note" value="No rooms yet. Start one and send the link."/>
+      </if>
+      <else-if condition="{matched.Value.Count == 0}">
+        <flex class="rich">
+          <word-run text="No room matches "/>
+          <label class="rich-strong" value="{filter.Peek.Trim()} "/>
+          <word-run text=". Start one with that name instead."/>
+        </flex>
+      </else-if>
+      <if condition="{named.Value.Count > 0}">
+        <flex class="room-group">
+          <flex class="group-head"><section-head text="Named · {named.Value.Count}"/></flex>
+          <each items="{named.Value}" as="row" key="{row.Room.RoomID}">
+            <room-row room="{row.Room}" ruled="{!row.First}" unnamed="false"/>
+          </each>
+        </flex>
+      </if>
+      <if condition="{unnamed.Value.Count > 0}">
+        <flex class="room-group">
+          <flex class="group-head"><section-head text="Never named · {unnamed.Value.Count}"/></flex>
+          <label class="room-aside" value="These have probably been empty since they were made."/>
+          <each items="{unnamed.Value}" as="row" key="{row.Room.RoomID}">
+            <room-row room="{row.Room}" ruled="{!row.First}" unnamed="true"/>
+          </each>
+        </flex>
+      </if>
+    </flex>
+  </layout>
+</sundex>

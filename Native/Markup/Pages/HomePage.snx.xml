@@ -1,0 +1,278 @@
+<sundex version="2.0" component="home-page">
+  <style language="sundex" src="Markup/Pages/Home.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/HomePage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI, Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <flex class="page home">
+      <flex class="hero-panel" glow="{new OpenTK.Mathematics.Vector4(0.08f, 0.2f, 1.2f, 1.4f)}">
+        <if condition="{home.Hero.Value != null}">
+          <flex class="roll">
+            <image class="roll-cover" src="{Lib.CoverOrEmpty(home.Hero.Value!.ThumbnailUrl)}"/>
+            <flex class="roll-body">
+              <label class="eyebrow tone-primary" value="The roll"/>
+              <label class="roll-title" value='{home.Hero.Value!.Name ?? ""}'/>
+              <flex class="roll-artist">
+                <artist-link artist="{home.Hero.Value!.Artist}" tone="roll"/>
+              </flex>
+              <flex class="roll-facts">
+                <label class="eyebrow relaxed" value='{Lib.TimeString(Lib.SpanSeconds(home.Hero.Value!.Duration)) + (HomeModel.FormatOf(home.Hero.Value) is { Length: > 0 } f ? $" · {(f == "FLAC" ? "FLAC available" : f)}" : "")}'/>
+                <if condition="{home.Variant.Value != null}">
+                  <flex class="variant-chip" class.weak='{home.Variant.Value!.Match == "weak"}'>
+                    <label class="eyebrow relaxed" class.tone-gold='{home.Variant.Value!.Match != "weak"}' value="Alternative found"/>
+                  </flex>
+                </if>
+              </flex>
+              <if condition="{home.Pending.Value != null &amp;&amp; home.Variant.Value != null}">
+                <flex class="prompt" class.weak="{home.Prompt().Weak}">
+                  <label class="eyebrow" class.tone-gold="{!home.Prompt().Weak}" value="{home.Prompt().Eyebrow}"/>
+                  <flex class="rich prompt-line">
+                    <word-run text="{home.Prompt().Line}"/>
+                    <if condition='{home.Prompt().Rendition != ""}'>
+                      <label class="rendition" value="{home.Prompt().Rendition}"/>
+                    </if>
+                  </flex>
+                  <flex class="roll-buttons">
+                    <button class="primary" on.click="{() => home.Choose(true)}">
+                      <label class="primary-text" value="{home.Prompt().Library}"/>
+                    </button>
+                    <button class="quiet" on.click="{() => home.Choose(false)}">
+                      <label class="outline-text" value="{home.Prompt().Rolled}"/>
+                    </button>
+                  </flex>
+                </flex>
+              </if>
+              <else>
+                <flex class="roll-buttons">
+                  <if condition="{!RoomSession.InRoom}">
+                    <button class="primary roll-button" on.click='{() => home.Press("play")}'>
+                      <label class="primary-icon" value="{Hero.Play}"/>
+                      <label class="primary-text" value="Play"/>
+                    </button>
+                    <button class="quiet roll-button" on.click='{() => home.Press("queue")}'>
+                      <label class="outline-text" value="Add to queue"/>
+                    </button>
+                  </if>
+                  <else>
+                    <button class="primary roll-button" on.click='{() => home.Press("queue")}'>
+                      <label class="primary-text" value="Add to queue"/>
+                    </button>
+                  </else>
+                  <button class="quiet roll-button" disabled="{home.Rolling.Value}" on.click="{home.RollAgain}">
+                    <spinner busy="{home.Rolling.Value}"/>
+                    <label class="outline-text" value="Roll again"/>
+                  </button>
+                </flex>
+              </else>
+              <flex class="odds">
+                <flex class="odds-legend">
+                  <flex class="odds-side">
+                    <panel class="dot dot-gold" class.unlit="{!home.HeroInLibrary.Value}"/>
+                    <label class="odds-text" value="Library {home.Shares.Value.Library}%"/>
+                  </flex>
+                  <if condition="{home.Online.Value.Count > 0}">
+                    <flex class="odds-side">
+                      <label class="odds-text" value="{100 - home.Shares.Value.Library}%"/>
+                      <each items="{home.Online.Value}" as="side" index="index">
+                        <if condition="{index.Value > 0}">
+                          <label class="odds-text" value="+"/>
+                        </if>
+                        <label class="odds-text" class.tone-ember='{home.Lit.Value == side.Name &amp;&amp; side.Tone == "ember"}'
+                               class.tone-deezer='{home.Lit.Value == side.Name &amp;&amp; side.Tone == "deezer"}' value="{side.Name}"/>
+                      </each>
+                      <panel class="dot" class.unlit="{home.Lit.Value == null}"
+                             class.dot-ember='{(home.Online.Value.FirstOrDefault(pill => pill.Name == home.Lit.Value) ?? home.Online.Value[0]).Tone == "ember"}'
+                             class.dot-deezer='{(home.Online.Value.FirstOrDefault(pill => pill.Name == home.Lit.Value) ?? home.Online.Value[0]).Tone == "deezer"}'/>
+                    </flex>
+                  </if>
+                </flex>
+                <flex class="odds-track">
+                  <panel class="odds-fill odds-library" width="{Pct(odds.Value.Library)}"/>
+                  <panel class="odds-fill" class.fill-ember='{odds.Value.FirstTone == "ember"}' class.fill-deezer='{odds.Value.FirstTone == "deezer"}'
+                         left="{Pct(odds.Value.Library)}" width="{Pct(odds.Value.First)}"/>
+                  <panel class="odds-fill" class.fill-ember='{odds.Value.SecondTone == "ember"}' class.fill-deezer='{odds.Value.SecondTone == "deezer"}'
+                         left="{Pct(odds.Value.Library + odds.Value.First)}" width="{Pct(odds.Value.Second)}"/>
+                  <panel class="odds-seam" visible="{home.Online.Value.Count > 0}" left="{Pct(odds.Value.Library)}"/>
+                  <slider class="odds-input" max="100" step="5" disabled="{home.Online.Value.Count == 0}" bind.value="{home.LibraryPercent}"/>
+                </flex>
+                <flex class="mix">
+                  <label class="eyebrow mix-label" value="Mix in"/>
+                  <each items="{HomeModel.Pills}" as="pill">
+                    <button class="pill" class.pill-ember='{pill.On.Value &amp;&amp; pill.Tone == "ember"}'
+                            class.pill-deezer='{pill.On.Value &amp;&amp; pill.Tone == "deezer"}' on.click="{() => RollSources.Toggle(pill.Key)}">
+                      <panel class="pill-dot" class.dot-ember='{pill.On.Value &amp;&amp; pill.Tone == "ember"}'
+                             class.dot-deezer='{pill.On.Value &amp;&amp; pill.Tone == "deezer"}' class.dot-off="{!pill.On.Value}"/>
+                      <label class="pill-text" class.on="{pill.On.Value}" value="{pill.Name}"/>
+                    </button>
+                  </each>
+                </flex>
+              </flex>
+            </flex>
+          </flex>
+        </if>
+        <else-if condition="{home.HeroLoading.Value}">
+          <flex class="roll">
+            <panel class="skeleton roll-cover"/>
+            <flex class="roll-body">
+              <panel class="skeleton sk-eyebrow"/>
+              <panel class="skeleton sk-title"/>
+              <panel class="skeleton sk-artist"/>
+              <panel class="skeleton sk-facts"/>
+              <flex class="roll-buttons">
+                <panel class="skeleton sk-button"/>
+                <panel class="skeleton sk-button-wide"/>
+                <panel class="skeleton sk-button-wide"/>
+              </flex>
+            </flex>
+          </flex>
+        </else-if>
+        <else>
+          <label class="resting" value="The roll is resting for a moment. Try again shortly."/>
+        </else>
+      </flex>
+
+      <flex class="paste">
+        <flex class="paste-head">
+          <label class="paste-icon" value="{Hero.Link}"/>
+          <label class="eyebrow" value='{pasting.Value ? "Adding to the queue" : "Paste a link or ID"}'/>
+          <if condition="{pasting.Value}">
+            <label class="eyebrow tone-count" value="{home.PasteTracks.Value.Count.ToString()}"/>
+          </if>
+        </flex>
+        <flex class="paste-row">
+          <text-input class="field paste-field" placeholder="YouTube link, playlist, or audio:// ID" bind.value="{home.PastedQuery}"
+                      on.commit="{home.ResolvePaste}"/>
+          <if condition="{home.Resolving.Value}">
+            <button class="danger" on.click="{home.CancelPaste}">
+              <label class="danger-text" value="Cancel"/>
+            </button>
+          </if>
+          <else>
+            <button class="primary" on.click="{home.ResolvePaste}">
+              <label class="primary-text" value="Play"/>
+            </button>
+          </else>
+        </flex>
+        <if condition="{home.PasteTracks.Value.Count > 0}">
+          <flex class="tape-box">
+            <flex class="tape-rule">
+              <if condition="{home.Resolving.Value}">
+                <rain/>
+              </if>
+            </flex>
+            <flex ref="tapeList" class="tape">
+              <each items="{tape.Value}" as="row" key="{row.Key}">
+                <flex class="tape-row">
+                  <label class="tape-number" value='{(row.Index + 1).ToString("00")}'/>
+                  <flex class="tape-words">
+                    <label class="tape-name" value='{row.Track.Name ?? ""}'/>
+                    <label class="tape-artist" value=" — {row.Track.Artist}"/>
+                  </flex>
+                  <if condition="{row.Index == 0}">
+                    <label class="eyebrow tone-gold" value="now"/>
+                  </if>
+                  <else>
+                    <label class="tape-number" value="{Lib.TimeString(Lib.SpanSeconds(row.Track.Duration))}"/>
+                  </else>
+                </flex>
+              </each>
+            </flex>
+          </flex>
+        </if>
+        <if condition='{home.PasteError.Value != ""}'>
+          <label class="paste-note tone-gold" value="{home.PasteError.Value}"/>
+        </if>
+        <if condition='{home.PasteMessage.Value != ""}'>
+          <label class="paste-note" value="{home.PasteMessage.Value}"/>
+        </if>
+      </flex>
+
+      <if condition="{artistSlots.Value.Count > 0}">
+        <flex class="shelf">
+          <label class="eyebrow shelf-label" value="More from this artist"/>
+          <flex class="shelf-row">
+            <each items="{artistSlots.Value}" as="slot">
+              <if condition="{slot.Song != null}">
+                <song-card song="{slot.Song!}" origin="{artistOrigin.Peek}"/>
+              </if>
+              <else>
+                <song-skeleton/>
+              </else>
+            </each>
+          </flex>
+        </flex>
+      </if>
+
+      <if condition="{home.RecentlyPlayed.Value.Count > 0}">
+        <flex class="shelf">
+          <flex class="shelf-head">
+            <label class="eyebrow" value="Back where you left off"/>
+            <button class="shelf-link" on.click='{() => Router.Goto("/history")}'>
+              <label class="shelf-link-icon" value="{Hero.Clock}"/>
+              <label class="shelf-link-text" value="History"/>
+            </button>
+          </flex>
+          <flex class="shelf-row">
+            <each items="{home.RecentlyPlayed.Value}" as="song" key="{song.Id}">
+              <song-card song="{song}" origin='{new Origin("recent")}'/>
+            </each>
+          </flex>
+        </flex>
+      </if>
+
+      <flex class="shelf">
+        <flex class="shelf-head">
+          <label class="eyebrow" value="Artists in the library"/>
+          <button class="shelf-link" on.click='{() => Router.Goto("/browse")}'>
+            <label class="shelf-link-icon" value="{Hero.FolderOpen}"/>
+            <label class="shelf-link-text" value="Browse by folder"/>
+          </button>
+        </flex>
+        <flex class="artist-cloud">
+          <if condition="{home.ArtistsLoading.Value}">
+            <each items='{new[] { 80, 128, 96, 144, 112, 80, 128, 96, 144, 112, 96, 128 }}' as="width">
+              <panel class="skeleton sk-chip" width="{width}"/>
+            </each>
+          </if>
+          <else>
+            <each items="{shownArtists.Value}" as="artist" key="{artist.Name}">
+              <button class="artist-chip" on.click='{() => Router.Goto($"/artist?term={Url.Escape(artist.Name)}")}'>
+                <label class="artist-chip-name" value="{artist.Name}"/>
+                <label class="artist-chip-count" value="{artist.Count.ToString()}"/>
+              </button>
+            </each>
+            <if condition="{phone.Value &amp;&amp; home.Artists.Value.Count > 12}">
+              <button class="artist-more" on.click="{() => home.AllArtists.Value = !home.AllArtists.Peek}">
+                <label class="artist-more-text" value='{home.AllArtists.Value ? "Show fewer" : $"Show all {home.Artists.Value.Count} artists"}'/>
+              </button>
+            </if>
+          </else>
+        </flex>
+      </flex>
+
+      <flex class="shelf">
+        <flex class="shelf-head">
+          <label class="eyebrow" value="(Curated) Picks"/>
+          <button class="shelf-link" disabled="{home.RollingPicks.Value}" on.click="{home.RollPicks}">
+            <spinner busy="{home.RollingPicks.Value}" size="14"/>
+            <label class="shelf-link-text" value="Roll again"/>
+          </button>
+        </flex>
+        <flex class="picks">
+          <each items="{pickColumns.Value}" as="column">
+            <flex class="pick-column">
+              <each items="{PicksIn(column)}" as="slot">
+                <if condition="{slot.Song != null}">
+                  <song-card song="{slot.Song!}" origin='{new Origin("home-roll")}'/>
+                </if>
+                <else>
+                  <song-skeleton/>
+                </else>
+              </each>
+            </flex>
+          </each>
+        </flex>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

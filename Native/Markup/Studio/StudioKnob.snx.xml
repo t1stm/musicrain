@@ -1,0 +1,29 @@
+<sundex version="2.0" component="studio-knob">
+  <style language="sundex" src="Markup/Studio/Studio.snx.ss"/>
+
+  <props>
+    <prop name="model" type="Musicrain.Markup.StudioModel"/>
+    <prop name="knob" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Studio/StudioKnob.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="knob" opacity="{off.Value ? 0.5f : 1f}">
+      <flex class="knob-head">
+        <label class="note chalk" value='{setting.Text("label") ?? ""}'/>
+        <if condition="{choices.Count == 0}">
+          <label class="mono-small" value="{studio.KnobValue(setting)}"/>
+        </if>
+      </flex>
+      <if condition="{choices.Count > 0}">
+        <select-field options="{choices}" value="{studio.KnobRaw(setting)}" disabled="{off.Value}" on.picked="{raw => studio.SetKnob(setting, raw)}"/>
+      </if>
+      <else>
+        <slider class="knob-slider" min='{setting.Number("min")}' max='{setting.Number("max")}' disabled="{off.Value}" value="{number.Value}"
+                on.input="{slider => studio.SetKnobNumber(setting, slider.Value)}"/>
+      </else>
+      <label class="small-fog" value='{setting.Text("hint") ?? ""}'/>
+    </flex>
+  </layout>
+</sundex>

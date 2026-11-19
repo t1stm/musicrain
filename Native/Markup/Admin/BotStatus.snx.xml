@@ -1,0 +1,42 @@
+<sundex version="2.0" component="bot-status">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="account" type="Musicrain.Logic.JsonView"/>
+    <prop name="ruled" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/BotStatus.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="status-row" class.ruled="{ruled}">
+      <label class="status-name" value="{key}"/>
+      <flex class="status-select"><select-field options="{presences}" value="{presence.Value}" disabled="{!allowed.Value}" on.picked="{picked => presence.Value = picked}"/></flex>
+      <flex class="status-select"><select-field options="{activities}" value="{activity.Value}" disabled="{!allowed.Value}" on.picked="{picked => activity.Value = picked}"/></flex>
+      <if condition='{activity.Value != "none"}'>
+        <text-input class="field status-field" placeholder="what it is doing" max-length="128" bind.value="{text}"/>
+      </if>
+      <if condition='{activity.Value == "Streaming"}'>
+        <text-input class="field status-field" placeholder="https://twitch.tv/…" bind.value="{url}"/>
+      </if>
+      <flex class="actions">
+        <tooltip text="{reason.Value}">
+          <button class="admin-button" disabled="{!allowed.Value || busy.Value}" on.click="{() => Save(false)}">
+            <label class="admin-button-text" value="Set"/>
+          </button>
+        </tooltip>
+        <if condition="{status != null}">
+          <tooltip text="{reason.Value}">
+            <button class="admin-button" disabled="{!allowed.Value || busy.Value}" on.click="{() => Save(true)}">
+              <label class="admin-button-text" value="Clear"/>
+            </button>
+          </tooltip>
+        </if>
+      </flex>
+      <if condition='{error.Value != ""}'>
+        <label class="small-ember full-row" value="{error.Value}"/>
+      </if>
+    </flex>
+  </layout>
+</sundex>

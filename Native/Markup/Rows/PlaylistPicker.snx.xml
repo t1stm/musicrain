@@ -1,0 +1,67 @@
+<sundex version="2.0" component="playlist-picker">
+  <style language="sundex" src="Markup/Rows/Menu.snx.ss"/>
+
+  <props>
+    <prop name="track" type="Musicrain.Logic.SearchResult"/>
+    <event name="back"/>
+    <event name="done"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Rows/PlaylistPicker.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <region>
+      <menu-row icon="{Hero.ChevronLeft}" text="Add to Playlist" ruled="false" on.pick="{back}"/>
+      <flex class="picker-list">
+        <if condition="{naming.Value}">
+          <flex class="picker-naming">
+            <text-input autofocus="true" class="field picker-field" placeholder="Playlist name" max-length="80" bind.value="{draft}"
+                        on.commit="{Create}"/>
+            <button class="create-button" disabled='{draft.Value.Trim() == "" || PlaylistStore.Loading.Value}' on.click="{Create}">
+              <label class="create-text" value="Create"/>
+            </button>
+          </flex>
+        </if>
+        <else>
+          <button class="menu-row ruled" on.click="{StartNaming}">
+            <flex class="picker-new-tile">
+              <label class="picker-new-icon" value="{Hero.Plus}"/>
+            </flex>
+            <label class="menu-text" value="New Playlist"/>
+          </button>
+        </else>
+        <each items="{PlaylistStore.Mine.Value}" as="playlist" key="{playlist.Id}">
+          <button class="menu-row ruled" disabled="{PlaylistStore.Loading.Value || landed.Value != null}" on.click="{() => AddTo(playlist)}">
+            <image class="picker-cover" src="{Lib.CoverFor(playlist)}"/>
+            <flex class="picker-name-line">
+              <label class="menu-text" value="{playlist.Name}"/>
+              <if condition="{playlist.Owner != Account.Username.Peek}">
+                <label class="picker-owner" value=" · {playlist.Owner}"/>
+              </if>
+            </flex>
+            <if condition="{landed.Value is { } l &amp;&amp; l.Id == playlist.Id &amp;&amp; l.Added}">
+              <flex class="picker-added">
+                <flex class="picker-check">
+                  <label class="picker-check-icon" value="{Hero.Check}"/>
+                </flex>
+                <label class="picker-added-text" value="Added"/>
+              </flex>
+            </if>
+            <else-if condition="{landed.Value is { } other &amp;&amp; other.Id == playlist.Id}">
+              <label class="picker-owner" value="Already in"/>
+            </else-if>
+            <else>
+              <label class="picker-count" value="{playlist.TrackCount.ToString()}"/>
+            </else>
+          </button>
+        </each>
+        <if condition="{PlaylistStore.Mine.Value.Count == 0 &amp;&amp; PlaylistStore.Loading.Value}">
+          <label class="menu-note" value="Loading your playlists…"/>
+        </if>
+      </flex>
+      <if condition='{PlaylistStore.Error.Value != ""}'>
+        <label class="menu-failed" value="{PlaylistStore.Error.Value}"/>
+      </if>
+    </region>
+  </layout>
+</sundex>

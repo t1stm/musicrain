@@ -1,0 +1,36 @@
+<sundex version="2.0" component="playlist-row">
+  <style language="sundex" src="Markup/Pages/Playlist.snx.ss"/>
+
+  <props>
+    <prop name="model" type="Musicrain.Markup.PlaylistModel"/>
+    <prop name="row" type="Musicrain.Markup.PlaylistModel.Row"/>
+    <event name="menu" type="UIElement"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Pages/PlaylistRow.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <button ref="self" class="track-row" on.click="{() => Queue.PlayNow(page.Queued(track))}" on.right-click="{() => menu(self)}">
+      <label class="track-number" value="{(entry.Index + 1).ToString()}"/>
+      <image class="track-cover" src="{Lib.CoverOrEmpty(track.ThumbnailUrl, Lib.Row)}"/>
+      <flex class="track-words">
+        <label class="track-name" value='{track.Name ?? ""}'/>
+        <flex class="track-credit">
+          <artist-link artist="{track.Artist}" tone="small"/>
+          <if condition="{page.Shared.Value}">
+            <label class="added-by" class.tone-primary='{page.AddedBy(track) != "you"}' value=" · {page.AddedBy(track)}"/>
+          </if>
+        </flex>
+      </flex>
+      <label class="track-time" value="{Lib.TimeString(Lib.SpanSeconds(track.Duration))}"/>
+      <flex class="track-dots">
+        <dots on.open="{() => menu(self)}"/>
+      </flex>
+      <if condition="{page.CanEdit.Value}">
+        <button class="track-remove" on.click="{() => page.Remove(entry.Index)}">
+          <label class="track-remove-text" value="×"/>
+        </button>
+      </if>
+    </button>
+  </layout>
+</sundex>

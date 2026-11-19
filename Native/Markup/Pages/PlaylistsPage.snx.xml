@@ -1,0 +1,95 @@
+<sundex version="2.0" component="playlists-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/PlaylistsPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="page centered">
+      <flex class="page-column playlists-column">
+        <flex class="title-block">
+          <label class="eyebrow tone-primary" value="Yours and everybody's"/>
+          <label class="h1 hint-title" value="Playlists"/>
+          <label class="prose hint-text" value="What people cut out of the library. Save one from the queue, then send it or keep it."/>
+        </flex>
+        <if condition='{PlaylistStore.Error.Value != ""}'>
+          <label class="note note-failed" value="{PlaylistStore.Error.Value}"/>
+        </if>
+        <flex class="section section-roomy">
+          <section-head text="Yours"/>
+          <if condition="{!Account.SignedIn}">
+            <flex class="rich">
+              <button class="run-link" on.click='{() => Router.Goto("/settings/account")}'>
+                <label class="inline-link rich-base" value="Sign in"/>
+              </button>
+              <word-run text=" to keep playlists." body="true"/>
+            </flex>
+          </if>
+          <else-if condition="{mineLoading.Value}">
+            <grid class="cards">
+              <playlist-card-skeleton/>
+              <playlist-card-skeleton/>
+              <playlist-card-skeleton/>
+              <playlist-card-skeleton/>
+            </grid>
+          </else-if>
+          <else-if condition="{mine.Value.Count == 0}">
+            <label class="prose" value="You have no playlists. Queue a few tracks and save them."/>
+          </else-if>
+          <else>
+            <each items="{groups.Value}" as="group" key="{group.Label}">
+              <flex class="section">
+                <label class="eyebrow" value="{group.Label} · {group.List.Count}"/>
+                <grid class="cards">
+                  <each items="{group.List}" as="playlist" key="{playlist.Id}">
+                    <playlist-card playlist="{playlist}"/>
+                  </each>
+                </grid>
+              </flex>
+            </each>
+          </else>
+        </flex>
+        <if condition="{sharedWithYou.Value.Count > 0}">
+          <flex class="section">
+            <section-head text="Shared with you · {sharedWithYou.Value.Count}"/>
+            <label class="prose-sm" value="Friends let you change the tracks in these."/>
+            <grid class="cards">
+              <each items="{sharedWithYou.Value}" as="playlist" key="{playlist.Id}">
+                <playlist-card playlist="{playlist}"/>
+              </each>
+            </grid>
+          </flex>
+        </if>
+        <if condition="{PlaylistStore.Friends.Value.Count > 0}">
+          <flex class="section">
+            <section-head text="From friends · {PlaylistStore.Friends.Value.Count}"/>
+            <grid class="cards">
+              <each items="{PlaylistStore.Friends.Value}" as="playlist" key="{playlist.Id}">
+                <playlist-card playlist="{playlist}"/>
+              </each>
+            </grid>
+          </flex>
+        </if>
+        <flex class="section">
+          <section-head text='{$"From everybody else · {(sharedLoading.Value ? "…" : PlaylistStore.Others.Count.ToString())}"}'/>
+          <if condition="{sharedLoading.Value}">
+            <grid class="cards">
+              <each items="{Enumerable.Range(0, 6)}" as="slot">
+                <playlist-card-skeleton/>
+              </each>
+            </grid>
+          </if>
+          <else-if condition="{PlaylistStore.Others.Count == 0}">
+            <label class="prose" value='{PlaylistStore.Shared.Value.Count > 0 ? "Nobody else has shared a playlist yet." : "No public playlists yet. Make one from your queue and share it."}'/>
+          </else-if>
+          <else>
+            <grid class="cards">
+              <each items="{PlaylistStore.Others}" as="playlist" key="{playlist.Id}">
+                <playlist-card playlist="{playlist}"/>
+              </each>
+            </grid>
+          </else>
+        </flex>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

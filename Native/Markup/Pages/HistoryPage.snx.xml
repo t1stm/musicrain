@@ -1,0 +1,55 @@
+<sundex version="2.0" component="history-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/HistoryPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex ref="page" class="page centered page-rows" after-layout="{NearEnd}">
+      <flex class="page-column">
+        <flex class="title-block">
+          <label class="eyebrow tone-primary" value="Listening history"/>
+          <label class="page-title" value="What you played"/>
+          <flex class="rich hint-text">
+            <label class="note" value='{Account.SignedIn ? "On every device signed in to your account. " : "On this device. "}'/>
+            <button class="run-link" on.click='{() => Router.Goto("/settings/playback")}'>
+              <label class="inline-link" value="Pause or clear it"/>
+            </button>
+          </flex>
+        </flex>
+        <each items="{days.Value}" as="day" key="{day.Day}">
+          <flex class="section">
+            <section-head text="{day.Label}"/>
+            <flex class="rows">
+              <each items="{day.Rows}" as="row" key="{row.Play.Id}">
+                <flex class="history-row">
+                  <label class="history-at" value="{row.At}"/>
+                  <flex class="history-track">
+                    <song-row result="{row.Track}" origin="{origin}"/>
+                  </flex>
+                </flex>
+              </each>
+            </flex>
+          </flex>
+        </each>
+        <if condition="{loading.Value}">
+          <flex class="rows">
+            <each items="{Enumerable.Range(0, 5)}" as="slot">
+              <row-skeleton/>
+            </each>
+          </flex>
+        </if>
+        <else-if condition="{failed.Value}">
+          <flex class="rich">
+            <label class="note" value="Could not reach the history service. "/>
+            <button class="run-link" on.click="{() => Async.Run(More)}">
+              <label class="inline-link inline-strong" value="Try again"/>
+            </button>
+          </flex>
+        </else-if>
+        <else-if condition="{done.Value &amp;&amp; rows.Value.Count == 0}">
+          <label class="note" value="Nothing yet. Whatever you play from now on shows up here."/>
+        </else-if>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

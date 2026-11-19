@@ -1,0 +1,33 @@
+<sundex version="2.0" component="seek-bar">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="micro" type="bool" default="false"/>
+    <!-- The full shape's: no max-w-lg, it runs the width its row gives it. -->
+    <prop name="wide" type="bool" default="false"/>
+    <!-- The phone bar's: no gap, the clocks in fixed columns. -->
+    <prop name="phone" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/SeekBar.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="seek" class.micro="{micro}" class.seek-wide="{wide}" class.seek-phone="{phone}">
+      <if condition="{micro}">
+        <flex class="seek-times">
+          <label class="time" value="{Lib.TimeString(AudioState.CurrentSeconds.Value)}"/>
+          <label class="time" value="{Lib.TimeString(length.Value)}"/>
+        </flex>
+      </if>
+      <else>
+        <buffer-gauge/>
+        <label class="time" class.time-lead="{phone}" value="{Lib.TimeString(AudioState.CurrentSeconds.Value)}"/>
+      </else>
+      <slider class="seek-track" class.micro-track="{micro}" class.buffering="{player.Buffering.Value}" max="1"
+              value="{played.Value}" secondary-progress="{buffered.Value}" on.input="{slider => Seek(slider.Value)}"/>
+      <if condition="{!micro}">
+        <label class="time" class.time-tail="{phone}" value="{Lib.TimeString(length.Value)}"/>
+      </if>
+    </flex>
+  </layout>
+</sundex>

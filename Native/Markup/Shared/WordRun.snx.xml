@@ -1,0 +1,19 @@
+<sundex version="2.0" component="word-run">
+  <style language="sundex" src="Markup/Shared/Shared.snx.ss"/>
+
+  <props>
+    <prop name="text" type="string"/>
+    <!-- The body's own size (16px, leading-relaxed) instead of text-sm. -->
+    <prop name="body" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Shared/WordRun.snx.csx"/>
+
+  <layout>
+    <region>
+      <each items="{words.Value}" as="word">
+        <label class="run-word" class.run-base="{body}" value="{word}"/>
+      </each>
+    </region>
+  </layout>
+</sundex>

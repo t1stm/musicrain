@@ -1,0 +1,71 @@
+<sundex version="2.0" component="track-menu">
+  <style language="sundex" src="Markup/Rows/Menu.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Rows/TrackMenu.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="menu-layer" opacity="{shown.Value}">
+      <button class="menu-shade" on.click="{Close}"/>
+      <flex class="menu-wrap">
+        <flex ref="column" class="menu-column" translate-y="{lift.Value}">
+          <flex ref="lifted" class="menu-lifted" class.lifted-copy="{rowWidth > 0}" width="{rowWidth > 0 ? copyWidth : global::Sundex.Components.Abstractions.Values.LiteralOrComputable.AutoSize}">
+            <if condition="{track != null &amp;&amp; rowWidth > 0}">
+              <song-row result="{track!}" lifted="true"/>
+            </if>
+            <else-if condition="{track != null}">
+              <image class="menu-cover" src="{Lib.CoverOrEmpty(track!.ThumbnailUrl, Lib.Row)}"/>
+              <flex class="menu-words">
+                <label class="menu-name" value='{track!.Name ?? ""}'/>
+                <label class="menu-credit" value='{track!.Artist ?? ""}'/>
+              </flex>
+            </else-if>
+            <else>
+              <flex class="menu-folder-tile">
+                <label class="menu-folder-icon" value="{Hero.Folder}"/>
+              </flex>
+              <label class="menu-name" value="{folder!.Name}"/>
+            </else>
+          </flex>
+          <flex class="menu-body">
+            <if condition="{folder != null}">
+              <menu-row icon="{Hero.Play}" text='{starting.Value ? "Starting…" : "Play All"}' accent="true" ruled="false"
+                        disabled="{starting.Value}" on.pick="{PlayAll}"/>
+              <if condition="{playFailed.Value}">
+                <label class="menu-failed" value="Could not open this folder."/>
+              </if>
+            </if>
+            <else-if condition='{view.Value == "pick"}'>
+              <playlist-picker track="{track!}" on.back='{() => view.Value = "actions"}' on.done="{Close}"/>
+            </else-if>
+            <else-if condition='{view.Value == "replace"}'>
+              <replace-picker track="{track!}" on.back='{() => view.Value = "actions"}'
+                              on.picked="{chosen => { Close(); request.Replace?.Invoke(chosen); }}"/>
+            </else-if>
+            <else>
+              <menu-row icon="{Hero.QueueList}" text="Play Next" accent="true" ruled="false" on.pick="{PlayNext}"/>
+              <menu-row icon="{Hero.BarsArrowDown}" text="Add to Queue" on.pick="{AddLast}"/>
+              <if condition="{Account.Token.Value != null}">
+                <menu-row icon="{Hero.Plus}" text="Add to Playlist" on.pick="{ShowPicker}">
+                  <label class="menu-trailing" slot="trailing" value="{Hero.ChevronRight}"/>
+                </menu-row>
+              </if>
+              <if condition="{request.Replace != null}">
+                <menu-row icon="{Hero.ArrowsRightLeft}" text="Replace…" on.pick='{() => view.Value = "replace"}'/>
+              </if>
+              <if condition="{Advanced.TrackTools.Value}">
+                <if condition="{track!.ContentUrl != null}">
+                  <menu-row icon="{Hero.ArrowDownTray}" text="Download Raw" on.pick="{DownloadRaw}"/>
+                </if>
+                <menu-row icon="{Hero.ClipboardDocument}" text='{copied.Value ? "Copied" : "Copy ID"}' on.pick="{CopyId}"/>
+              </if>
+              <menu-row icon="{Hero.User}" text="Go to Artist" on.pick="{GoArtist}"/>
+              <if condition='{Account.Can("studio") &amp;&amp; track!.Id.StartsWith("audio://") &amp;&amp; !RoomSession.InRoom}'>
+                <menu-row icon="{Hero.PencilSquare}" text="Open in Studio" on.pick="{OpenInStudio}"/>
+              </if>
+            </else>
+          </flex>
+        </flex>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

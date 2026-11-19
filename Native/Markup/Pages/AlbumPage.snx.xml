@@ -1,0 +1,59 @@
+<sundex version="2.0" component="album-page">
+  <style language="sundex" src="Markup/Pages/Pages.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Pages/AlbumPage.snx.csx" imports="[Musicrain.Core, Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="page page-flush">
+      <if condition='{artist.Value == "" || album.Value == ""}'>
+        <flex class="pick-hint">
+          <label class="eyebrow tone-gold" value="Album"/>
+          <label class="h1 hint-title" value="Choose an album"/>
+          <label class="prose hint-text" value="Album names on a track's line open the record they belong to."/>
+        </flex>
+      </if>
+      <else>
+        <flex class="hero">
+          <image class="hero-cover" src='{tracks.Value.Count > 0 ? Lib.CoverOrEmpty(tracks.Value[0].ThumbnailUrl, Lib.Card) : "Assets/empty.png"}'/>
+          <panel class="hero-shade"/>
+          <flex class="hero-body">
+            <label class="eyebrow tone-gold" value="Album"/>
+            <label class="hero-title" value="{album.Value}"/>
+            <flex class="hero-credit">
+              <artist-link artist="{artist.Value}" tone="eyebrow"/>
+              <label class="eyebrow relaxed" value="{Count()}"/>
+            </flex>
+            <flex class="hero-actions">
+              <button class="primary hero-button" disabled="{tracks.Value.Count == 0}" on.click="{() => Queue.ReplaceWith(tracks.Peek)}">
+                <label class="primary-text" value="Play all"/>
+              </button>
+              <button class="quiet hero-button" disabled="{tracks.Value.Count == 0}" on.click="{QueueAll}">
+                <label class="outline-text" value="Queue all"/>
+              </button>
+            </flex>
+          </flex>
+        </flex>
+        <flex class="rows rows-inset">
+          <each items="{numbered.Value}" as="row" key="{row.Key}">
+            <song-row result="{row.Track}" number="{row.Number}"/>
+          </each>
+          <if condition="{tracks.Value.Count == 0 &amp;&amp; loading.Value}">
+            <row-skeleton numbered="true"/>
+            <row-skeleton numbered="true"/>
+            <row-skeleton numbered="true"/>
+            <row-skeleton numbered="true"/>
+          </if>
+          <else-if condition="{tracks.Value.Count == 0}">
+            <flex class="rich">
+              <word-run text="Neither the library nor Deezer has this album. " body="true"/>
+              <button class="run-link" on.click='{() => Router.Goto($"/artist?term={Url.Escape(artist.Value)}")}'>
+                <label class="inline-link rich-base" value="Back to {artist.Value}"/>
+              </button>
+              <word-run text="." body="true"/>
+            </flex>
+          </else-if>
+        </flex>
+      </else>
+    </flex>
+  </layout>
+</sundex>

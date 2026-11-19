@@ -1,0 +1,50 @@
+<sundex version="2.0" component="admin-audit">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminAudit.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <label class="admin-heading" value="Audit"/>
+      <flex class="below admin-bar">
+        <label class="note grows" value="Everything changed through the panel since Oko started, refusals included — in memory, newest first, capped at 1000."/>
+        <button class="admin-button" on.click="{Load}">
+          <label class="admin-button-text" value="Refresh"/>
+        </button>
+      </flex>
+      <if condition='{error.Value != ""}'>
+        <flex class="boxed">
+          <label class="note note-failed boxed-text" value="{error.Value}"/>
+        </flex>
+      </if>
+      <else-if condition="{rows.Value == null}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Loading…"/>
+        </flex>
+      </else-if>
+      <else-if condition="{rows.Value!.Count == 0}">
+        <flex class="boxed">
+          <label class="note boxed-text" value="Nothing changed yet."/>
+        </flex>
+      </else-if>
+      <else>
+        <table class="boxed table" columns="6">
+          <td class="th"><label class="eyebrow" value="When"/></td>
+          <td class="th"><label class="eyebrow" value="Who"/></td>
+          <td class="th"><label class="eyebrow" value="Service"/></td>
+          <td class="th"><label class="eyebrow" value="Action"/></td>
+          <td class="th"><label class="eyebrow" value="Parameters"/></td>
+          <td class="th"><label class="eyebrow" value="Result"/></td>
+          <each items="{numbered.Value}" as="row" key="{row.Key}">
+            <td class="cell"><label class="cell-text" value="{Lib.Ago(row.Entry.At)} ago"/></td>
+            <td class="cell"><label class="cell-text" value="{row.Entry.Who}"/></td>
+            <td class="cell"><label class="cell-text" value="{row.Entry.Target}"/></td>
+            <td class="cell"><label class="cell-mono" value="{row.Entry.Action}"/></td>
+            <td class="cell" wraps="true"><label class="cell-mono wrapping" value="{row.Entry.Parameters}"/></td>
+            <td class="cell" wraps="true"><label class="cell-mono wrapping" font-color="{Theme.Status(row.Entry.Status)}" value="{Result(row.Entry)}"/></td>
+          </each>
+        </table>
+      </else>
+    </flex>
+  </layout>
+</sundex>

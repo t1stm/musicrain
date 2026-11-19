@@ -1,0 +1,25 @@
+<sundex version="2.0" component="admin-cards">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="cards" type="IReadOnlyList&lt;Musicrain.Markup.AdminModel.Card&gt;"/>
+  </props>
+
+  <logic language="csharp" imports="[Sundex.Components.Abstractions.Values]"/>
+
+  <layout>
+    <flex class="cards-row">
+      <each items="{cards}" as="card" key="{card.Label}">
+        <flex class="stat-card">
+          <label class="stat-value" value="{card.Value}"/>
+          <label class="eyebrow stat-label" value="{card.Label}"/>
+          <if condition="{card.Bar != null}">
+            <flex class="stat-bar">
+              <panel class="stat-fill" width="{LiteralOrComputable.Percent((float)Math.Min(100, card.Bar ?? 0))}"/>
+            </flex>
+          </if>
+        </flex>
+      </each>
+    </flex>
+  </layout>
+</sundex>

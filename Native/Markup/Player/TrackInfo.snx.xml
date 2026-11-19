@@ -1,0 +1,32 @@
+<sundex version="2.0" component="track-info">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <props>
+    <prop name="phone" type="bool" default="false"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Player/TrackInfo.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="track-info" class.phone="{phone}">
+      <if condition="{phone}">
+        <image class="sleeve sleeve-phone" class.idle="{!playing.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"
+               on.click="{player.Expand}"/>
+      </if>
+      <button class="track-words" class.phone="{phone}" on.click="{player.Expand}">
+        <if condition="{playing.Value}">
+          <label class="track-name" class.phone="{phone}" value="{Current.Name.Value}"/>
+          <artist-link artist="{Current.Artist.Value}" tone='{phone ? "phone" : "small"}'/>
+        </if>
+        <else>
+          <label class="track-name track-idle" class.phone="{phone}" value="Nothing playing"/>
+          <label class="track-hint" class.hint-phone="{phone}" value="Pick a track to start"/>
+        </else>
+      </button>
+      <if condition="{!phone}">
+        <image class="sleeve" class.idle="{!playing.Value}" src="{Lib.CoverOrEmpty(Current.Thumbnail.Value)}"
+               on.click="{player.Expand}"/>
+      </if>
+    </flex>
+  </layout>
+</sundex>

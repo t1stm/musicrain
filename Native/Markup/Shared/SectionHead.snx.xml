@@ -1,0 +1,17 @@
+<sundex version="2.0" component="section-head">
+  <style language="sundex" src="Markup/Shared/Shared.snx.ss"/>
+
+  <props>
+    <prop name="text" type="string"/>
+    <!-- plain, gold, deezer or primary: the eyebrow's colour and its rule's. -->
+    <prop name="tone" type="string" default="plain"/>
+  </props>
+
+  <layout>
+    <flex class="section-head">
+      <label class="eyebrow" class.tone-gold='{tone == "gold"}' class.tone-deezer='{tone == "deezer"}' class.tone-primary='{tone == "primary"}'
+             value="{text}"/>
+      <panel class="section-rule" class.rule-gold='{tone == "gold"}' class.rule-deezer='{tone == "deezer"}'/>
+    </flex>
+  </layout>
+</sundex>

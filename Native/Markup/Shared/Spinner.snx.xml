@@ -1,0 +1,14 @@
+<sundex version="2.0" component="spinner">
+  <style language="sundex" src="Markup/Shared/Shared.snx.ss"/>
+
+  <props>
+    <prop name="busy" type="bool"/>
+    <prop name="size" type="float" default="16"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Shared/Spinner.snx.csx" imports="[Musicrain.UI]"/>
+
+  <layout>
+    <label class="spinner" font-size="{size}" opacity="{fade.Value}" value="{Hero.ArrowPath}"/>
+  </layout>
+</sundex>

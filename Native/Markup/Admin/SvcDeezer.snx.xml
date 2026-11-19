@@ -1,0 +1,26 @@
+<sundex version="2.0" component="svc-deezer">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <props>
+    <prop name="name" type="string"/>
+    <prop name="snapshot" type="Musicrain.Logic.JsonView"/>
+  </props>
+
+  <logic language="csharp" src="Markup/Admin/SvcDeezer.snx.csx" imports="[Musicrain.Logic]"/>
+
+  <layout>
+    <flex class="admin-section">
+      <admin-cards cards="{cards.Value}"/>
+      <if condition='{!snapshot.Flag("canDownload")}'>
+        <flex class="warning">
+          <label class="warning-text" value="No DEEZER_ARL — this pod is metadata only. Deezer results still show up, but Gaida resolves them against the library or YouTube, and nothing here can be promoted."/>
+        </flex>
+      </if>
+      <flex class="below-small">
+        <admin-action target="{serviceName}" action="evict-all" label="Evict every download" danger="true"
+                      confirm='{$"Delete all {snapshot.Count("count")} downloaded track(s)?\n\nEach one is downloaded again the next time it is played, and stays listed here meanwhile."}'/>
+      </flex>
+      <service-tracks name="{serviceName}"/>
+    </flex>
+  </layout>
+</sundex>

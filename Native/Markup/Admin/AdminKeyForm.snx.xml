@@ -1,0 +1,30 @@
+<sundex version="2.0" component="admin-key-form">
+  <style language="sundex" src="Markup/Admin/Admin.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Admin/AdminKeyForm.snx.csx" imports="[Musicrain.Logic, Musicrain.Stores]"/>
+
+  <layout>
+    <flex class="key-form">
+      <label class="admin-heading" value="Admin"/>
+      <label class="note lead" value="This page is for staff. If you were given an administrator key, enter it to join."/>
+      <flex class="key-fields">
+        <flex class="key-head">
+          <label class="small-note" value="Administrator key"/>
+          <label class="mono-small" class.tone-primary="{key.Value.Length == 64}" value="{key.Value.Length} / 64"/>
+        </flex>
+        <text-input class="field key-area" multiline="true" placeholder="64 characters, 0–9 and a–f" bind.value="{typed}" on.commit="{Submit}"/>
+        <if condition='{error.Value != ""}'>
+          <label class="note note-failed" value="{error.Value}"/>
+        </if>
+        <button class="primary start" disabled='{key.Value == "" || busy.Value}' on.click="{Submit}">
+          <label class="primary-text" value='{busy.Value ? "Checking…" : "Use key"}'/>
+        </button>
+      </flex>
+      <flex class="rich key-aside">
+        <word-run text="Dom prints the key in its log when it makes one, and keeps it in "/>
+        <label class="mono-chalk" value="/data/admin.key "/>
+        <word-run text="on the server until someone uses it. It works once."/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

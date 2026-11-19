@@ -1,0 +1,53 @@
+<sundex version="2.0" component="settings-page">
+  <style language="sundex" src="Markup/Settings/Settings.snx.ss"/>
+
+  <logic language="csharp" src="Markup/Settings/SettingsPage.snx.csx" imports="[Musicrain.Core, Musicrain.Stores, Musicrain.UI]"/>
+
+  <layout>
+    <flex class="page centered">
+      <flex class="settings">
+        <if condition="{index.Value || wide.Value}">
+          <flex class="settings-nav">
+            <label class="h1" value="Settings"/>
+            <flex class="nav-list">
+              <each items="{categories}" as="category">
+                <button class="nav-row" class.open="{path.Value == category.Href &amp;&amp; wide.Value}" on.click="{() => Router.Goto(category.Href)}">
+                  <label class="nav-label" class.open="{!wide.Value}" value="{category.Label}"/>
+                  <if condition="{!wide.Value}">
+                    <label class="nav-summary" value="{category.Summary()}"/>
+                    <label class="nav-chevron" value="{Hero.ChevronRightMicro}"/>
+                  </if>
+                </button>
+              </each>
+            </flex>
+          </flex>
+        </if>
+        <if condition="{!index.Value}">
+          <flex class="settings-body">
+            <if condition="{!wide.Value}">
+              <button class="settings-up" on.click="{Up}">
+                <label class="nav-chevron" value="{Hero.ChevronLeftMicro}"/>
+                <label class="note" value="Settings"/>
+              </button>
+            </if>
+            <if condition='{path.Value == "/settings/account"}'>
+              <settings-account/>
+            </if>
+            <else-if condition='{path.Value == "/settings/friends"}'>
+              <settings-friends/>
+            </else-if>
+            <else-if condition='{path.Value == "/settings/playback"}'>
+              <settings-playback/>
+            </else-if>
+            <else-if condition='{path.Value == "/settings/rooms"}'>
+              <settings-rooms/>
+            </else-if>
+            <else-if condition='{path.Value == "/settings/advanced"}'>
+              <settings-advanced/>
+            </else-if>
+          </flex>
+        </if>
+      </flex>
+    </flex>
+  </layout>
+</sundex>

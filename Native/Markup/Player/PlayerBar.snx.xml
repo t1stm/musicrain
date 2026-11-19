@@ -1,0 +1,18 @@
+<sundex version="2.0" component="player-bar">
+  <style language="sundex" src="Markup/Player/Player.snx.ss"/>
+
+  <layout>
+    <flex class="bar">
+      <player-controls size="32" icon="24"/>
+      <track-info/>
+      <seek-bar/>
+      <flex class="docks">
+        <dock-button tab="chat"/>
+        <dock-button tab="queue"/>
+        <shape-button/>
+        <quality-chip/>
+        <volume-control/>
+      </flex>
+    </flex>
+  </layout>
+</sundex>
