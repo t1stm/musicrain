@@ -1,5 +1,8 @@
 using System.Reflection;
 using Musicrain;
+#if DEBUG || PROBE
+using Musicrain.Core;
+#endif
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using Serilog;
@@ -36,7 +39,7 @@ App.Log = logger;
 // Visualizer sets the same flag at startup.
 SixLabors.ImageSharp.Configuration.Default.PreferContiguousImageBuffers = true;
 
-var game = new Game(logger, [Assembly.GetExecutingAssembly()], new GameWindowSettings { UpdateFrequency = fps }, new NativeWindowSettings
+using var game = new MusicrainGame(logger, [Assembly.GetExecutingAssembly()], new GameWindowSettings { UpdateFrequency = fps }, new NativeWindowSettings
 {
     ClientSize = (width, height),
     Vsync = fps > 0 ? VSyncMode.Off : VSyncMode.On,
@@ -49,3 +52,12 @@ App.Game = game;
 game.Enqueue(instance => instance.SceneManager.LoadScene<MainScene>("main", _ => new MainScene(instance, route)));
 game.Enqueue(instance => instance.SceneManager.TransitionTo("main"));
 game.Run();
+
+
+sealed class MusicrainGame(ILogger logger, Assembly[] assemblies, GameWindowSettings settings,
+    NativeWindowSettings window, string id) : Game(logger, assemblies, settings, window, id)
+{
+#if DEBUG || PROBE
+    protected override void OnAfterRenderPass() => Probe.Capture(Device, FramebufferSize.X, FramebufferSize.Y);
+#endif
+}

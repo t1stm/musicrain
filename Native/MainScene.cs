@@ -151,13 +151,10 @@ public sealed class MainScene : Scene
     {
 #if DEBUG || PROBE
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
-        _ui.Render();
+        _ui.Render(renderArgs.Commands);
         Perf.Render(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
 #else
-        _ui.Render();
-#endif
-#if DEBUG || PROBE
-        Probe.Capture(Game.FramebufferSize.X, Game.FramebufferSize.Y);
+        _ui.Render(renderArgs.Commands);
 #endif
     }
 

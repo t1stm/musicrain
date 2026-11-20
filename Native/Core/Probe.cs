@@ -1,13 +1,13 @@
 #if DEBUG || PROBE
 using System.Text;
-using OpenTK.Graphics.OpenGL;
+using OpenTK.Mathematics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
 using Sundex.Components.Abstractions;
 using Sundex.Components.Inputs;
 using Sundex.Components.Labels;
 using Sundex.Components.Panels;
+using Sundex.Engine.Renderer;
 using Sundex.Reactive;
 
 namespace Musicrain.Core;
@@ -25,16 +25,15 @@ public static class Probe
     public static UIElement? Root { get; set; }
 
     /// <summary>Reads what was just drawn, before the swap: screenshots of the X window can go stale.</summary>
-    public static void Capture(int width, int height)
+    public static void Capture(IGraphicsDevice device, int width, int height)
     {
         if (_shot is not { } path) return;
         _shot = null;
         var pixels = new byte[width * height * 4];
-        GL.ReadPixels(0, 0, width, height, OpenTK.Graphics.OpenGL.PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
+        device.ReadPixels(new Box2i(0, 0, width, height), pixels);
         Task.Run(() =>
         {
             using var image = SixLabors.ImageSharp.Image.LoadPixelData<Rgba32>(pixels, width, height);
-            image.Mutate(ctx => ctx.Flip(FlipMode.Vertical));
             using var opaque = image.CloneAs<Rgb24>();
             opaque.SaveAsPng(path);
             App.Log.Information("[Probe] shot saved {Path}", path);
