@@ -82,7 +82,7 @@ class gate-modal {
     bottom = 0px;
     padding = 16px;
     background = #06060dd6;
-    backdrop-blur = 3;
+    background-blur = { method = dual_kawase; strength = 2; };
 }
 
 class gate {

@@ -67,7 +67,7 @@ class sheet {
     border-width = 1px;
     border-color = $haze;
     fill = $surface_100_95;
-    backdrop-blur = 5;
+    background-blur = { method = dual_kawase; strength = 5; };
     overflow = "hidden";
     z-index = 300;
 }

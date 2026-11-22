@@ -37,7 +37,7 @@ class bar {
     border-width = 1px;
     border-color = $haze;
     fill = $surface_100_85;
-    backdrop-blur = 5;
+    background-blur = { method = dual_kawase; strength = 5; };
 }
 
 class phone-bar {
@@ -56,7 +56,7 @@ class phone-bar {
     border-width = 1px;
     border-color = $haze;
     fill = $surface_100_85;
-    backdrop-blur = 5;
+    background-blur = { method = dual_kawase; strength = 5; };
 }
 
 class phone-row {

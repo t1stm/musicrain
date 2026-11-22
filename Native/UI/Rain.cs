@@ -4,7 +4,6 @@ using Sundex.Components.Abstractions.Values;
 using Sundex.Components.Attributes;
 using Sundex.Components.Panels;
 using Sundex.Core.Renderer.Planes;
-using Sundex.Core.Renderer.Planes.Uniforms;
 using Sundex.Reactive;
 
 namespace Musicrain.UI;
@@ -32,7 +31,7 @@ public sealed class Rain : FlexPanel
             Height = LiteralOrComputable.Percent(100),
             Background = new GradientPlane
             {
-                GradientType = GradientType.Linear,
+                GradientType = GradientPlane.Type.Linear,
                 GradientColors = [Theme.Primary0 with { W = 0 }, Theme.Primary0 with { W = 0.12f }, Theme.Primary0],
                 GradientStops = [0, 0.4f, 1]
             }
