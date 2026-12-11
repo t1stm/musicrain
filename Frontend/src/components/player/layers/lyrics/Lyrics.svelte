@@ -2,7 +2,7 @@
 	import audio from '$states/audio.svelte';
 	import current from '$states/current.svelte';
 	import lyrics from '$states/lyrics.svelte';
-	import { activeIndexAt } from '$lib/lyrics';
+	import { activeIndexAt, sungShare } from '$lib/lyrics';
 	import { seekTo } from '$lib/seek';
 
 	// The pane owns the fetch: it mounts when the listener opens it and when the track
@@ -23,6 +23,9 @@
 		return () => document.removeEventListener('visibilitychange', onVisibility);
 	});
 
+	/** The playhead inside a word-timed line; a line-timed one leaves it alone. */
+	let now = $state(audio.positionNow());
+
 	// The ticker. Started only while there is something to follow and somebody to see
 	// it; stopped the moment any of that stops holding, so a paused player in a
 	// background tab costs nothing.
@@ -36,7 +39,11 @@
 			// 100 ms granularity a line lands visibly late against the voice. This one is the
 			// interpolated position the room's clock already trusts, with the device's output
 			// latency subtracted — exactly the correction lyrics need.
-			const index = activeIndexAt(lines, audio.positionNow());
+			const position = audio.positionNow();
+			const index = activeIndexAt(lines, position);
+			// Per frame, and only for a line whose words are timed: the words of the line being
+			// sung are all that reads it.
+			if (lines[index]?.words) now = position;
 			// Written only when it changed, so an effect runs per line rather than per frame.
 			if (index !== lyrics.activeIndex) lyrics.activeIndex = index;
 			frame = requestAnimationFrame(tick);
@@ -86,7 +93,16 @@
 							data-blank={line.text.trim() === ''}
 						>
 							<button type="button" onclick={() => line.at !== null && seekTo(line.at)}>
-								{line.text}
+								{#if line.words}
+									{#each line.words as word, i (i)}
+										<span
+											data-word
+											style:--sung={index === lyrics.activeIndex ? sungShare(word, now) : null}
+										>{word.text}</span>
+									{/each}
+								{:else}
+									{line.text}
+								{/if}
 							</button>
 						</li>
 					{/each}

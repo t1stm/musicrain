@@ -1115,6 +1115,23 @@ body {
 	scale: 1.015;
 }
 
+/* A word-timed line comes up the same ramp at the voice's own pace: fog is what is
+   still to come, chalk is what has been sung. The front between them is soft and half
+   a letter wide, a tide line rather than a cursor, and it crosses each word in the
+   time the singer spends on it -- so a held word is seen being held. --sung is that
+   word's share, 0 to 1, from Lyrics.svelte. Only the sung line carries it: a past
+   line goes back to one plain colour and fades with the rest. */
+#player-lyrics li[data-active='true'] [data-word] {
+	--front: calc(var(--sung, 0) * (100% + 0.5em));
+	color: transparent;
+	background-image: linear-gradient(
+		to right,
+		var(--color-chalk) calc(var(--front) - 0.5em),
+		var(--color-fog) var(--front)
+	);
+	background-clip: text;
+}
+
 /* behind the voice, and dimmer than what is still coming */
 #player-lyrics li[data-sung='true'] button {
 	opacity: 0.42;
@@ -1216,6 +1233,10 @@ body {
 	#player-lyrics li button {
 		transition: none;
 		scale: none;
+	}
+	/* each word lights as it starts rather than filling */
+	#player-lyrics li[data-active='true'] [data-word] {
+		--front: calc(round(up, var(--sung, 0), 1) * (100% + 0.5em));
 	}
 }
 

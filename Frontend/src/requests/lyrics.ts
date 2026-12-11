@@ -1,9 +1,14 @@
 import { audioApi } from '$lib/discord';
 import { AudioApiError } from '$requests/songs';
+import { readWords, WORD_STAMP } from '$lib/lyrics';
 
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
-export type LyricLine = { at: number | null; text: string };
+/** One word and the seconds it is sung between. Keeps its trailing space. */
+export type LyricWord = { at: number; until: number; text: string };
+
+/** `words` only on a line whose file times them, and then `text` is the same words joined. */
+export type LyricLine = { at: number | null; text: string; words?: LyricWord[] };
 
 export type Lyrics = {
 	type: 'Synchronized' | 'Unsynchronized';
@@ -44,5 +49,6 @@ export async function getLyrics(
 		);
 	}
 
-	return (await response.json()) as Lyrics;
+	const found = (await response.json()) as Lyrics;
+	return { ...found, lines: found.lines.map(readWords), text: found.text.replace(WORD_STAMP, '') };
 }

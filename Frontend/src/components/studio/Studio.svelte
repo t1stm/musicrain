@@ -17,6 +17,7 @@
 	import { streamJson } from '$lib/streamJson';
 	import { audioApi } from '$lib/discord';
 	import type { Lyrics, LyricLine } from '$requests/lyrics';
+	import { readWords, stampSeconds } from '$lib/lyrics';
 	import { seekTo } from '$lib/seek';
 
 	const LIRIKA = `${audioApi}/Lirika`;
@@ -95,7 +96,7 @@
 
 	// ── For the sheet's decoration only: none of it writes to the text or the logic above ──────
 	// Every stamp on each line of the LRC box, in the box's own line order.
-	let lineStamps = $derived(lrc.split('\n').map((line) => [...line.matchAll(STAMP)].map(seconds)));
+	let lineStamps = $derived(lrc.split('\n').map((line) => [...line.matchAll(STAMP)].map(stampSeconds)));
 	// The line of the box the playhead is in, for the gold band behind it.
 	let nowLine = $derived(now ? lineStamps.findIndex((stamps) => stamps.includes(now.at)) : -1);
 	// Lines Lirika flagged, for the ember marks in the gutter. A stamp is written to the hundredth.
@@ -346,12 +347,6 @@
 
 	const STAMP = /\[(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
 
-	function seconds(match: RegExpMatchArray): number {
-		const [, hours, minutes, secs, fraction = ''] = match;
-		const part = fraction ? Number(fraction) / 10 ** fraction.length : 0;
-		return Number(hours ?? 0) * 3600 + Number(minutes) * 60 + Number(secs) + part;
-	}
-
 	function draftOf(text: string): Lyrics {
 		const timed: { at: number; text: string; order: number }[] = [];
 		for (const raw of text.split('\n')) {
@@ -359,11 +354,11 @@
 			if (!stamps.length) continue; // the [re:…] header and anything untimed
 			const last = stamps[stamps.length - 1];
 			const words = raw.slice((last.index ?? 0) + last[0].length).trim();
-			for (const stamp of stamps) timed.push({ at: seconds(stamp), text: words, order: timed.length });
+			for (const stamp of stamps) timed.push({ at: stampSeconds(stamp), text: words, order: timed.length });
 		}
 		const lines: LyricLine[] = timed
 			.sort((a, b) => a.at - b.at || a.order - b.order)
-			.map(({ at, text }) => ({ at, text }));
+			.map(({ at, text }) => readWords({ at, text }));
 		return {
 			type: 'Synchronized',
 			source: 'Generated',
@@ -389,7 +384,7 @@
 		const end = lrc.indexOf('\n', caret) === -1 ? lrc.length : lrc.indexOf('\n', caret);
 		const line = lrc.slice(start, end);
 		const found = [...line.matchAll(STAMP)][0];
-		const at = found ? seconds(found) : audio.positionNow();
+		const at = found ? stampSeconds(found) : audio.positionNow();
 		const words = found ? line.slice((found.index ?? 0) + found[0].length) : line;
 		lrc = lrc.slice(0, start) + stamp(to(at)) + words + lrc.slice(end);
 		const position = start + stamp(0).length;

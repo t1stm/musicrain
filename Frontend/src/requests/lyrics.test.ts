@@ -27,6 +27,15 @@ describe('getLyrics', () => {
 		await expect(getLyrics(fetcher, 'audio://x')).resolves.toMatchObject({ type: 'Synchronized' });
 	});
 
+	it('takes word stamps out of the words it hands on', async () => {
+		const stamped = '<00:12.34>Alle <00:12.80>warten<00:13.50>';
+		const { fetcher } = respond(200, { ...body, lines: [{ at: 12.34, text: stamped }], text: stamped });
+		const found = await getLyrics(fetcher, 'audio://x');
+
+		expect(found?.text).toBe('Alle warten');
+		expect(found?.lines[0]).toMatchObject({ text: 'Alle warten', words: { length: 2 } });
+	});
+
 	it('answers null for a 204 without parsing a body', async () => {
 		const { fetcher, json } = respond(204);
 
