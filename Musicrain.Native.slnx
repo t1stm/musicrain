@@ -5,5 +5,4 @@
   <Folder Name="/Native/Tests/">
     <Project Path="Native/Tests/MockApi/MockApi.csproj" />
   </Folder>
-  <Project Path="BASS.Redist/BASS.Redist.csproj" />
 </Solution>

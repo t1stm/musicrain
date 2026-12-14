@@ -1,16 +1,17 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using ManagedBass;
 using Musicrain.Core;
 using Musicrain.Logic;
 using Musicrain.Stores;
+using Sundex.Audio;
 using Sundex.Reactive;
 using static Sundex.Reactive.Rx;
 
 namespace Musicrain.Audio;
 
 /// <summary>
-///     The two engines of Player.svelte, on one pipeline: ffmpeg decodes to PCM on a pipe and a BASS
+///     The two engines of Player.svelte, on one pipeline: ffmpeg decodes to PCM on a pipe and a Sundex
 ///     push stream plays it. Alone, the next track's samples follow the current one's on the same
 ///     stream, which is the gapless join Web Audio needed a scheduler for. In a room there is
 ///     no next track and the stream's sample rate is what the room's clock steers.
@@ -28,9 +29,7 @@ public static partial class Player
     /// </summary>
     public const double RunwaySeconds = 1.5;
 
-    private static int _stream;
-    private static Thread? _feeder;
-    private static bool _stopping;
+    private static AudioStream? _stream;
     private static readonly object Gate = new();
 
     private static Segment? _current;
@@ -71,6 +70,9 @@ public static partial class Player
         private readonly CancellationTokenSource _cancel = new();
         private readonly List<string> _errors = [];
         private const int MaxChunks = 64;
+
+        /// <summary>Frames in one chunk off the pipe.</summary>
+        public const int ChunkFrames = 64 * 1024 / BytesPerFrame;
 
         public Decoder(string url, double seek, bool jump)
         {
@@ -141,7 +143,7 @@ public static partial class Player
                         }
                     }
 
-                    var buffer = new byte[64 * 1024];
+                    var buffer = new byte[ChunkFrames * BytesPerFrame];
                     var filled = 0;
                     while (filled < buffer.Length)
                     {
@@ -222,56 +224,47 @@ public static partial class Player
     [GeneratedRegex(@"(?:Server returned|HTTP error) (\d{3})")]
     private static partial Regex HttpStatus();
 
+    /// <summary>The output everything plays on, once <see cref="Start" /> has opened it.</summary>
+    internal static AudioDevice? Device { get; private set; }
+
     public static void Start()
     {
         if (_started) return;
         _started = true;
 
-        var device = int.TryParse(Environment.GetEnvironmentVariable("MUSICRAIN_AUDIO_DEVICE"), out var parsed) ? parsed : -1;
-        var ok = Bass.Init(device, SampleRate);
-        if (!ok && Bass.LastError != Errors.Already)
-        {
-            App.Log.Error("[Audio] BASS would not start on device {Device}: {Error}", device, Bass.LastError);
-            AudioState.Blocked.Value = true;
-        }
-        else
-        {
-            Bass.Configure(Configuration.TruePlayPosition, 0);
-            Bass.PlaybackBufferLength = 200;
-            AudioState.Blocked.Value = false;
-            AudioState.MeasuredMs.Value = Bass.Info.Latency;
-        }
+        // Part of the output's name, any case, as the system lists it; the default output without one.
+        // "none" plays nothing and keeps time, and so does "0", which was BASS's no-sound device.
+        var name = Environment.GetEnvironmentVariable("MUSICRAIN_AUDIO_DEVICE");
+        var silent = name is "none" or "0";
+        var device = Device = AudioDevice.Open(App.Log, silent ? null : name, silent);
+        AudioState.Blocked.Value = device.Silent && !silent;
+        AudioState.MeasuredMs.Value = (int)Math.Round(device.LatencySeconds * 1000);
 
-        _stream = Bass.CreateStream(SampleRate, 2, BassFlags.Float, StreamProcedureType.Push);
-        App.Log.Information("[Audio] Stream {Stream} on device {Device}, latency {Latency} ms", _stream, device, AudioState.MeasuredMs.Peek);
+        // LeadSeconds of queue, and room for the chunk that tops it up.
+        _stream = device.CreateStream(SampleRate, 2, (int)(SampleRate * LeadSeconds) + 2 * Decoder.ChunkFrames);
+        _stream.Refill = Refill;
+        App.Log.Information("[Audio] Stream on {Device}, latency {Latency} ms", device.Name, AudioState.MeasuredMs.Peek);
 
         AudioState.PositionNow = Position;
-
-        _feeder = new Thread(FeedLoop) { IsBackground = true, Name = "pcm-feeder" };
-        _feeder.Start();
-
         InstallEffects();
     }
 
     public static void Shutdown()
     {
-        _stopping = true;
         lock (Gate)
         {
             _current?.Decoder?.Kill();
             _next?.Decoder?.Kill();
         }
 
-        Bass.Free();
+        Device?.Dispose();
     }
 
     private static double LatencySeconds => (AudioState.MeasuredMs.Peek + AudioState.LatencyMsSignal.Peek) / 1000d;
 
     private static long Played()
     {
-        if (_stream == 0) return 0;
-        var bytes = Bass.ChannelGetPosition(_stream);
-        return bytes < 0 ? _base : _base + bytes / BytesPerFrame;
+        return _stream == null ? 0 : _base + _stream.PlayedPosition;
     }
 
     private static double Position()
@@ -305,10 +298,10 @@ public static partial class Player
             var paused = AudioState.Paused.Value;
             Untrack(() =>
             {
-                if (_stream == 0) return;
+                if (_stream == null) return;
                 if (paused)
                 {
-                    Bass.ChannelPause(_stream);
+                    _stream.Paused = true;
                     // Report skips while paused: without this the shown position stops up to a
                     // report early, behind where a restamp at the playhead lands.
                     AudioState.CurrentSeconds.Value = _reported = Position();
@@ -321,7 +314,7 @@ public static partial class Player
                     if (_current == null && Current.Id.Peek != "") Begin(Current.Id.Peek, AudioState.CurrentSeconds.Peek);
                 }
 
-                Bass.ChannelPlay(_stream);
+                _stream.Paused = false;
             });
         });
 
@@ -360,14 +353,14 @@ public static partial class Player
         Effect(() =>
         {
             var volume = AudioState.Volume.Value;
-            if (_stream != 0) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, volume);
+            _stream?.Volume = (float)volume;
         });
 
-        // The room's clock steers the rate. BASS resamples for it, which is what preservesPitch off did.
+        // The room's clock steers the rate. The stream resamples for it, which is what preservesPitch off did.
         Effect(() =>
         {
             var rate = AudioState.Rate.Value;
-            if (_stream != 0) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Frequency, SampleRate * rate);
+            if (rate > 0) _stream?.Rate = (float)rate;
         });
 
         // Audio.svelte's head start: a room's next encode starts 20 s before it is needed.
@@ -414,8 +407,8 @@ public static partial class Player
 
     private static void Flush()
     {
-        if (_stream == 0) return;
-        Bass.ChannelSetPosition(_stream, 0);
+        if (_stream == null) return;
+        _stream.Flush(0);
         _base = 0;
         _framesPut = 0;
     }
@@ -452,7 +445,7 @@ public static partial class Player
             Flush();
             _current = NewSegment(id, Math.Max(at, 0));
             AudioState.BufferedSeconds.Value = at;
-            if (!AudioState.Paused.Peek) Bass.ChannelPlay(_stream);
+            if (!AudioState.Paused.Peek) _stream?.Paused = false;
         }
 
         // Begin dropped the join, and the effect that sets it only re-runs when the queue moves.
@@ -491,25 +484,15 @@ public static partial class Player
         }
     }
 
-    private static void FeedLoop()
+    /// <summary>The stream's refill, on the audio device's feeder: puts chunks until the lead is full or the decoders run dry.</summary>
+    private static void Refill()
     {
-        while (!_stopping)
+        while (true)
         {
-            var slept = true;
-            try
+            lock (Gate)
             {
-                lock (Gate)
-                {
-                    if (_stream != 0 && _current != null && Queued() < SampleRate * LeadSeconds)
-                        slept = !FeedOnce();
-                }
+                if (_stream == null || _current == null || Queued() >= SampleRate * LeadSeconds || !FeedOnce()) return;
             }
-            catch (Exception exception)
-            {
-                App.Log.Error(exception, "[Audio] Feeder");
-            }
-
-            if (slept) Thread.Sleep(10);
         }
     }
 
@@ -542,13 +525,7 @@ public static partial class Player
             return false;
         }
 
-        unsafe
-        {
-            fixed (byte* pointer = chunk)
-            {
-                Bass.StreamPutData(_stream, (IntPtr)pointer, chunk.Length);
-            }
-        }
+        _stream!.Put(MemoryMarshal.Cast<byte, float>(chunk));
 
         var frames = chunk.Length / BytesPerFrame;
         _framesPut += frames;
@@ -671,7 +648,7 @@ public static partial class Player
             }
             else if (current.Eof && !current.Failed && _next is not { FramesPut: > 0 } &&
                      played >= current.StartFrame + current.FramesPut - 1 &&
-                     Bass.ChannelIsActive(_stream) != PlaybackState.Paused)
+                     _stream is { Paused: false })
             {
                 ended = true;
                 _current = null;
@@ -711,7 +688,8 @@ public static partial class Player
     {
         lock (Gate)
         {
-            return $"current={_current?.Id ?? "-"} put={_framesPut} played={Played()} active={(_stream != 0 ? Bass.ChannelIsActive(_stream).ToString() : "-")} next={_next?.Id ?? "-"} position={Position():F2}";
+            var active = _stream == null ? "-" : _stream.Paused ? "Paused" : _stream.QueuedFrames == 0 ? "Stalled" : "Playing";
+            return $"current={_current?.Id ?? "-"} put={_framesPut} played={Played()} active={active} next={_next?.Id ?? "-"} position={Position():F2}";
         }
     }
 }

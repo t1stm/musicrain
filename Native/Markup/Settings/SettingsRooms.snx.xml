@@ -30,7 +30,7 @@
             <label class="icon-glyph" value="{Hero.PlusMicro}"/>
           </button>
         </flex>
-        <label class="mono-note wraps" value='{AudioState.MeasuredMs.Value > 0 ? $"BASS measures {AudioState.MeasuredMs.Value} ms. With this, {AudioState.MeasuredMs.Value + AudioState.LatencyMs} ms in all." : "BASS has not measured this device yet. It does once something plays."}'/>
+        <label class="mono-note wraps" value='{AudioState.MeasuredMs.Value > 0 ? $"The output reports {AudioState.MeasuredMs.Value} ms. With this, {AudioState.MeasuredMs.Value + AudioState.LatencyMs} ms in all." : "The output reports no latency of its own."}'/>
         <flex class="sync">
           <label class="sync-icon" value="{Hero.DevicePhoneMobileMicro}"/>
           <label class="sync-text" value="Kept on this device"/>

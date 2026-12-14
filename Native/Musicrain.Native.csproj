@@ -24,11 +24,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Sundex.Audio" Version="$(SundexVersion)"/>
     <PackageReference Include="Sundex.Components" Version="$(SundexVersion)"/>
     <PackageReference Include="Sundex.Engine" Version="$(SundexVersion)"/>
+    <PackageReference Include="Sundex.Engine.Backends.OpenGL" Version="$(SundexVersion)"/>
     <PackageReference Include="Sundex.Markup" Version="$(SundexVersion)"/>
     <PackageReference Include="Sundex.Reactive" Version="$(SundexVersion)"/>
-    <ProjectReference Include="../BASS.Redist/BASS.Redist.csproj"/>
   </ItemGroup>
 
   <ItemGroup>

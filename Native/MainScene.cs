@@ -12,6 +12,7 @@ using Sundex.Components.Panels;
 using Sundex.Engine;
 using Sundex.Engine.AssetManagement.Extensions;
 using Sundex.Engine.AssetManagement.Types.Asset;
+using Sundex.Engine.Input;
 using Sundex.Engine.Scenes;
 using Sundex.Engine.Scenes.Arguments;
 using Sundex.Engine.Text.Fonts;
@@ -38,11 +39,11 @@ public sealed class MainScene : Scene
     private Vector2 _scale = Vector2.One;
     private CursorType _cursor;
 
-    public MainScene(Game game, string? route) : base(game)
+    public MainScene(GameRuntime runtime, string? route) : base(runtime)
     {
         _route = route;
-        var size = game.ClientSize;
-        if (game.TryGetScreenScale(out var scaleX, out var scaleY)) _scale = new Vector2(scaleX, scaleY);
+        var size = runtime.ClientSize;
+        if (runtime.TryGetScreenScale(out var scaleX, out var scaleY)) _scale = new Vector2(scaleX, scaleY);
         _camera = new UICamera(Vector3.Zero, new Vector2i((int)(size.X / _scale.X), (int)(size.Y / _scale.Y)));
         _camera.UpdateMatrix();
 
@@ -68,7 +69,7 @@ public sealed class MainScene : Scene
         var fonts = (FontProvider)_ui.FontProvider;
         foreach (var face in Faces)
         {
-            var asset = Game.AssetProvider.Load<AssetStream, AssetInfo>(new AssetInfo { Location = $"Assets/Fonts/{face}.ttf" });
+            var asset = AssetProvider.Load<AssetStream, AssetInfo>(new AssetInfo { Location = $"Assets/Fonts/{face}.ttf" });
             using var stream = asset.Stream;
             fonts.AddFont(face, stream);
         }
@@ -144,7 +145,7 @@ public sealed class MainScene : Scene
             CursorType.ResizeY => MouseCursor.ResizeNS,
             _ => MouseCursor.Default
         };
-        if (Game.Cursor != cursor) Game.Cursor = cursor;
+        if (Runtime.Host.Cursor != cursor) Runtime.Host.Cursor = cursor;
     }
 
     public override void Render(RenderArguments renderArgs)
@@ -161,7 +162,7 @@ public sealed class MainScene : Scene
     public override void Resize(int width, int height)
     {
         float scaledWidth = width, scaledHeight = height;
-        if (Game.TryGetScreenScale(out var scaleX, out var scaleY))
+        if (Runtime.TryGetScreenScale(out var scaleX, out var scaleY))
         {
             scaledWidth /= scaleX;
             scaledHeight /= scaleY;
@@ -180,11 +181,11 @@ public sealed class MainScene : Scene
 
     public override void FileDrop(string[] locations) => App.DropFiles(locations);
 
-    public override void Keyboard(KeyboardState state)
+    public override void Keyboard(KeyboardInput state)
     {
     }
 
-    public override void Mouse(MouseState mouseState, KeyboardState keyboardState)
+    public override void Mouse(PointerInput mouseState, KeyboardInput keyboardState)
     {
         if (_root == null) return;
         _ui.ShiftDown = keyboardState.IsKeyDown(Keys.LeftShift) || keyboardState.IsKeyDown(Keys.RightShift);

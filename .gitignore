@@ -12,7 +12,7 @@
 *.md
 !README.md
 
-# Build output of the native client and the BASS redistributable.
+# Build output of the native client.
 bin/
 obj/
 

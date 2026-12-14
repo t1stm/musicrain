@@ -9,6 +9,8 @@ using Serilog;
 using Serilog.Templates;
 using Serilog.Templates.Themes;
 using Sundex.Engine;
+using Sundex.Engine.Backends.OpenGL;
+using Sundex.Engine.Renderer;
 
 int width = 1280, height = 800, fps = 0;
 string? route = null;
@@ -43,19 +45,18 @@ using var game = new MusicrainGame(logger, [Assembly.GetExecutingAssembly()], ne
 {
     ClientSize = (width, height),
     Vsync = fps > 0 ? VSyncMode.Off : VSyncMode.On,
-    APIVersion = new Version(3, 3),
-    Title = "musicrain",
-    Flags = ContextFlags.ForwardCompatible
-}, "musicrain");
+    Title = "musicrain"
+}, "musicrain", [new OpenGLBackend()]);
 App.Game = game;
 
-game.Enqueue(instance => instance.SceneManager.LoadScene<MainScene>("main", _ => new MainScene(instance, route)));
-game.Enqueue(instance => instance.SceneManager.TransitionTo("main"));
+game.Runtime.Enqueue(runtime => runtime.SceneManager.LoadScene("main", _ => new MainScene(runtime, route)));
+game.Runtime.Enqueue(runtime => runtime.SceneManager.TransitionTo("main"));
 game.Run();
 
 
 sealed class MusicrainGame(ILogger logger, Assembly[] assemblies, GameWindowSettings settings,
-    NativeWindowSettings window, string id) : Game(logger, assemblies, settings, window, id)
+    NativeWindowSettings window, string id, IReadOnlyList<GraphicsBackend> backends)
+    : Game(logger, assemblies, settings, window, id, backends)
 {
 #if DEBUG || PROBE
     protected override void OnAfterRenderPass() => Probe.Capture(Device, FramebufferSize.X, FramebufferSize.Y);

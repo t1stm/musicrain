@@ -26,7 +26,7 @@
           <tooltip class="strip-md" text="{legend.Value}">
             <label class="strip-stat" value="[{stats.Value}]"/>
           </tooltip>
-          <tooltip class="strip-md" text="How far behind the clock this device's sound is, as BASS reports it. Output it cannot measure, a Bluetooth link or an AV receiver, is not in this number yet.">
+          <tooltip class="strip-md" text="How far behind the clock this device's sound is, as the output reports it. Output it cannot measure, a Bluetooth link or an AV receiver, is not in this number yet.">
             <label class="strip-stat" value="{AudioState.MeasuredMs.Value + AudioState.LatencyMs} ms out"/>
           </tooltip>
           <tooltip text="Sync to the room now">

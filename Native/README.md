@@ -3,7 +3,10 @@
 A desktop client for musicrain, built on [Sundex](https://github.com/t1stm/Sundex). It mirrors the web
 frontend: home, search, playlists, the full player, settings, and the admin and studio pages. Its interface is
 104 Sundex Markup 2.0 documents under `Markup/`, which the Sundex.Markup generator compiles to C# at build time.
-Audio plays through BASS.
+Audio plays through Sundex's audio API, which uses miniaudio, and `ffmpeg` decodes it, so `ffmpeg` must be on
+`PATH`. Set `MUSICRAIN_AUDIO_DEVICE` to part of an output's name, in any case, to pick an output other than the
+default, or to `none` to play nothing while positions still advance. It was a BASS device number before; those
+numbers no longer apply, except `0`, which still means `none`.
 
 ## Run it
 
